@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemistry Reaction Studio — Live Color &amp; Molecular Lab</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --panel: #0f172a;
+      --panel-2: #16223b;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --teal: #2dd4bf;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #162447 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.48;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 12, 24, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f; font-weight: 900; font-size: 15px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 16.5px; font-weight: 800; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+    }
+
+    /* Container */
+    .container { max-width: 1260px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* Mixer Controls Panel */
+    .mixer-card { margin-bottom: 14px; }
+
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .mixer-grid { grid-template-columns: 1fr; }
+      .plus-sign { text-align: center; padding: 0 !important; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .lab-select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #ffffff;
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .lab-select:focus { border-color: var(--accent); }
+
+    .plus-sign {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      padding-bottom: 8px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .preset-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .chip.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff; }
+
+    /* Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Equation Banner */
+    .eq-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .eq-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rxn-title { font-size: 19px; font-weight: 800; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .badge.yes { color: var(--green); border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.12); }
+    .badge.no  { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); }
+    .badge.gas { color: var(--teal); border-color: rgba(45, 212, 191, 0.45); background: rgba(45, 212, 191, 0.12); }
+
+    .eq-box {
+      background: rgba(7, 12, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Visual Stage */
+    .stage-wrap {
+      background: #080e1d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-txt { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+    .indicator-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+    .indicator-toggle input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: radial-gradient(circle at center, #111c36 0%, #070c18 85%);
+    }
+    @media (max-width: 520px) {
+      .canvas-box { height: 290px; }
+    }
+
+    #simCanvas { width: 100%; height: 100%; display: block; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      border: none;
+    }
+
+    .scrubber-wrap { flex: 1; min-width: 120px; display: flex; align-items: center; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .speed-select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Live Color & Sensor Strip */
+    .sensor-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 520px) {
+      .sensor-strip { grid-template-columns: 1fr; }
+    }
+
+    .sensor-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      flex-shrink: 0;
+    }
+
+    .sensor-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .sensor-val { font-size: 12.5px; font-weight: 700; color: #fff; }
+
+    /* Compound & Explanation Cards */
+    .right-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .compound-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
+    }
+    .compound-pill:last-child { margin-bottom: 0; }
+    .compound-name { font-size: 13.5px; font-weight: 700; }
+    .compound-state { font-size: 11px; color: var(--muted); }
+    .compound-formula {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .info-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+    .info-block:last-child { margin-bottom: 0; }
+    .info-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+    .info-block p { font-size: 13.5px; color: #e2e8f0; }
+
+    .safety-box {
+      background: rgba(251, 191, 36, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: #fef3c7;
+    }
+
+    /* Learning Mode */
+    .learn-layout { display: flex; flex-direction: column; gap: 14px; }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .concept-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+    }
+    .concept-card h3 { font-size: 14.5px; color: var(--accent); margin-bottom: 5px; }
+    .concept-card p { font-size: 13px; color: #cbd5e1; }
+
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .score-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .quiz-q { font-size: 16.5px; font-weight: 700; margin-bottom: 12px; }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+    .q-opt {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .q-opt.correct { background: rgba(74, 222, 128, 0.2); border-color: var(--green); }
+    .q-opt.wrong   { background: rgba(248, 113, 113, 0.2); border-color: var(--red); }
+
+    .explain-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">Rx</div>
+        <div>
+          <h1>Chemistry Reaction Studio</h1>
+          <p>Select Any Element / Acid / Base • Live Color Change &amp; Molecular Lab</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="nav-tabs">
+          <button class="nav-btn active" id="tabSim">Reaction Lab</button>
+          <button class="nav-btn" id="tabLearn">Learning Mode</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SIMULATOR VIEW -->
+    <section id="simView">
+      <!-- Custom Reactant Mixer -->
+      <div class="card mixer-card">
+        <div class="section-title">1. Mix Any Reactants of Your Choice</div>
+        <div class="mixer-grid">
+          <div>
+            <label class="field-label" for="selA">Reactant A (Element, Base, or Carbonate)</label>
+            <select class="lab-select" id="selA"></select>
+          </div>
+          <div class="plus-sign">+</div>
+          <div>
+            <label class="field-label" for="selB">Reactant B (Acid, Gas, Water, or Salt)</label>
+            <select class="lab-select" id="selB"></select>
+          </div>
+        </div>
+
+        <div class="presets-row">
+          <span class="preset-lbl">Quick Experiments:</span>
+          <button class="chip" data-a="Mg" data-b="O2">Mg + O₂</button>
+          <button class="chip" data-a="Zn" data-b="HCl">Zn + HCl</button>
+          <button class="chip" data-a="CaCO3" data-b="HCl">CaCO₃ + HCl</button>
+          <button class="chip" data-a="NaOH" data-b="HCl">NaOH + HCl</button>
+          <button class="chip" data-a="Fe" data-b="CuSO4">Fe + CuSO₄ (Color!)</button>
+          <button class="chip" data-a="Cu" data-b="AgNO3">Cu + AgNO₃ (Color!)</button>
+          <button class="chip" data-a="Cu" data-b="HCl">Cu + HCl (Exception)</button>
+          <button class="chip" data-a="Cu" data-b="HNO3">Cu + HNO₃ (Oxidizing)</button>
+        </div>
+      </div>
+
+      <!-- Balanced Equation Banner -->
+      <div class="eq-banner">
+        <div class="eq-top">
+          <div class="rxn-title" id="rxnTitle">Zinc + Dilute Hydrochloric Acid</div>
+          <div class="badge-row" id="rxnBadges"></div>
+        </div>
+        <div class="eq-box" id="balancedEq">Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g)↑</div>
+      </div>
+
+      <!-- Main Stage + Details -->
+      <div class="workspace-grid">
+        <div>
+          <div class="stage-wrap">
+            <div class="stage-head">
+              <span class="phase-txt" id="phaseLabel">Stage 1: Reactants Ready</span>
+              <label class="indicator-toggle">
+                <input type="checkbox" id="chkIndicator" />
+                <span>Universal Indicator (pH Color)</span>
+              </label>
+            </div>
+            <div class="canvas-box" id="canvasBox">
+              <canvas id="simCanvas"></canvas>
+            </div>
+            <div class="controls-bar">
+              <button class="ctrl-btn primary" id="btnPlayPause">▶ Play</button>
+              <button class="ctrl-btn" id="btnReplay">↻ Replay</button>
+              <button class="ctrl-btn" id="btnReset">⏮ Reset</button>
+              <div class="scrubber-wrap">
+                <input type="range" id="timeSlider" min="0" max="100" value="0" aria-label="Reaction timeline" />
+              </div>
+              <select class="speed-select" id="speedSelect" aria-label="Playback speed">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Color & Sensor Strip -->
+          <div class="sensor-strip">
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchColor"></div>
+              <div>
+                <div class="sensor-lbl">Live Appearance</div>
+                <div class="sensor-val" id="valColor">Clear solution</div>
+              </div>
+            </div>
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchPH"></div>
+              <div>
+                <div class="sensor-lbl">pH / Medium</div>
+                <div class="sensor-val" id="valPH">pH ~1.0 (Acidic)</div>
+              </div>
+            </div>
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchTemp" style="background:#38bdf8;"></div>
+              <div>
+                <div class="sensor-lbl">Energy / Heat</div>
+                <div class="sensor-val" id="valTemp">Exothermic (Warm)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Info Panel -->
+        <div class="right-col">
+          <div class="card">
+            <div class="section-title">Reactants (Before)</div>
+            <div id="reactantsList"></div>
+            <div class="section-title" style="margin-top:14px;">Products (After)</div>
+            <div id="productsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Chemistry Breakdown</div>
+            <div class="info-block">
+              <h4>Reaction Category</h4>
+              <p id="infoType"></p>
+            </div>
+            <div class="info-block">
+              <h4>Gas Produced</h4>
+              <p id="infoGas"></p>
+            </div>
+            <div class="info-block">
+              <h4>Color &amp; Observable Changes</h4>
+              <p id="infoObs"></p>
+            </div>
+            <div class="info-block">
+              <h4>Why This Happens (Activity Series / Mechanism)</h4>
+              <p id="infoExplain"></p>
+            </div>
+            <div class="safety-box" id="infoSafety"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARNING MODE -->
+    <section id="learnView" class="learn-layout hidden">
+      <div class="card">
+        <div class="section-title">Core Chemistry Rules</div>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <h3>1. Activity Series</h3>
+            <p><strong>K &gt; Na &gt; Ca &gt; Mg &gt; Al &gt; Zn &gt; Fe &gt; Pb &gt; [H] &gt; Cu &gt; Ag &gt; Au</strong>. Metals above [H] displace Hydrogen gas (H₂) from dilute HCl or H₂SO₄. Metals below [H] do not.</p>
+          </div>
+          <div class="concept-card">
+            <h3>2. Nitric Acid Exception</h3>
+            <p>Dilute or concentrated <strong>Nitric acid (HNO₃)</strong> is a strong oxidizing agent. With metals like Copper or Zinc, it oxidizes hydrogen into water and releases nitrogen oxide gases (<strong>NO</strong> or brown <strong>NO₂</strong>) instead of H₂!</p>
+          </div>
+          <div class="concept-card">
+            <h3>3. Live Solution Colors</h3>
+            <p><strong>Cu²⁺(aq)</strong> is bright blue, <strong>Fe²⁺(aq)</strong> is pale green, <strong>Cu(OH)₂</strong> is a deep blue precipitate, <strong>CuCO₃</strong> is turquoise, and <strong>AgCl</strong> is a white precipitate!</p>
+          </div>
+          <div class="concept-card">
+            <h3>4. Universal Indicator</h3>
+            <p>Turns <strong>Red/Orange</strong> in acids (pH &lt; 6), <strong>Emerald Green</strong> when neutralized (pH 7), and <strong>Blue/Purple</strong> in alkaline bases (pH &gt; 8).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="quiz-top">
+          <div>
+            <div class="section-title" style="margin-bottom:6px;">Interactive Challenge</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="diffBtns">
+              <button class="chip active" data-diff="beginner">Beginner</button>
+              <button class="chip" data-diff="intermediate">Intermediate</button>
+              <button class="chip" data-diff="advanced">Advanced</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <div class="score-pill">Score: <span id="qScore">0</span></div>
+            <div class="score-pill">Streak: <span id="qStreak">0</span> 🔥</div>
+          </div>
+        </div>
+
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="explain-box hidden" id="quizExplain"></div>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="ctrl-btn primary" id="btnNextQuiz">Next Question →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. REACTANT DEFINITIONS (ELEMENTS, BASES, CARBONATES, ACIDS, SALTS)
+    // =========================================================
+    const GROUP_A = [
+      { id:'K',     group:'Alkali Metals',     kind:'metal', name:'Potassium',          formula:'K',       val:1, rank:14, col:'#c084fc', flame:'#d946ef', state:'Soft metal (s)' },
+      { id:'Na',    group:'Alkali Metals',     kind:'metal', name:'Sodium',             formula:'Na',      val:1, rank:13, col:'#818cf8', flame:'#facc15', state:'Soft metal (s)' },
+      { id:'Ca',    group:'Alkaline Earth',    kind:'metal', name:'Calcium',            formula:'Ca',      val:2, rank:12, col:'#cbd5e1', flame:'#f97316', state:'Silvery metal (s)' },
+      { id:'Mg',    group:'Alkaline Earth',    kind:'metal', name:'Magnesium',          formula:'Mg',      val:2, rank:11, col:'#e2e8f0', flame:'#ffffff', state:'Silvery metal (s)' },
+      { id:'Al',    group:'Post-Transition',   kind:'metal', name:'Aluminium',          formula:'Al',      val:3, rank:10, col:'#cbd5e1', flame:null,      state:'Light metal (s)' },
+      { id:'Zn',    group:'Transition Metals', kind:'metal', name:'Zinc',               formula:'Zn',      val:2, rank:9,  col:'#94a3b8', flame:null,      state:'Bluish-silver metal (s)' },
+      { id:'Fe',    group:'Transition Metals', kind:'metal', name:'Iron',               formula:'Fe',      val:2, rank:7,  col:'#64748b', flame:'#fbbf24', state:'Grey metal (s)' },
+      { id:'Pb',    group:'Post-Transition',   kind:'metal', name:'Lead',               formula:'Pb',      val:2, rank:6,  col:'#475569', flame:null,      state:'Heavy grey metal (s)' },
+      { id:'Cu',    group:'Transition Metals', kind:'metal', name:'Copper',             formula:'Cu',      val:2, rank:4,  col:'#f97316', flame:'#22c55e', state:'Reddish-brown metal (s)' },
+      { id:'Ag',    group:'Transition Metals', kind:'metal', name:'Silver',             formula:'Ag',      val:1, rank:2,  col:'#f8fafc', flame:null,      state:'Shiny white metal (s)' },
+      { id:'Au',    group:'Transition Metals', kind:'metal', name:'Gold',               formula:'Au',      val:3, rank:1,  col:'#facc15', flame:null,      state:'Yellow noble metal (s)' },
+
+      { id:'C',     group:'Non-metals',        kind:'nonmetal', name:'Carbon',          formula:'C',       val:4, rank:0,  col:'#334155', flame:'#fb923c', state:'Black solid (s)' },
+      { id:'S',     group:'Non-metals',        kind:'nonmetal', name:'Sulfur',          formula:'S',       val:2, rank:0,  col:'#eab308', flame:'#38bdf8', state:'Yellow solid (s)' },
+      { id:'P',     group:'Non-metals',        kind:'nonmetal', name:'Phosphorus',      formula:'P',       val:5, rank:0,  col:'#dc2626', flame:'#fef08a', state:'Waxy solid (s)' },
+
+      { id:'NaOH',  group:'Bases (Alkalis)',   kind:'base',  name:'Sodium hydroxide',   formula:'NaOH',    cat:'Na',  oh:1, col:'#818cf8', state:'Aqueous base (aq)' },
+      { id:'KOH',   group:'Bases (Alkalis)',   kind:'base',  name:'Potassium hydroxide',formula:'KOH',     cat:'K',   oh:1, col:'#c084fc', state:'Aqueous base (aq)' },
+      { id:'CaOH2', group:'Bases (Alkalis)',   kind:'base',  name:'Calcium hydroxide',  formula:'Ca(OH)₂', cat:'Ca',  oh:2, col:'#cbd5e1', state:'Limewater (aq)' },
+      { id:'CaCO3', group:'Carbonates',        kind:'carb',  name:'Calcium carbonate',  formula:'CaCO₃',   cat:'Ca',  h:0, col:'#f8fafc', state:'White chalk solid (s)' },
+      { id:'Na2CO3',group:'Carbonates',        kind:'carb',  name:'Sodium carbonate',   formula:'Na₂CO₃',  cat:'Na',  h:0, col:'#e2e8f0', state:'White solid/aq (s)' },
+      { id:'NaHCO3',group:'Carbonates',        kind:'carb',  name:'Sodium bicarbonate', formula:'NaHCO₃',  cat:'Na',  h:1, col:'#f1f5f9', state:'Baking soda (s)' }
+    ];
+
+    const GROUP_B = [
+      { id:'HCl',      group:'Acids',          kind:'acid',  name:'Hydrochloric acid',   formula:'HCl',      anion:'Cl',     anName:'chloride', anVal:1, phStart:1.2, col:'rgba(226,232,240,0.22)', state:'Dilute acid (aq)' },
+      { id:'H2SO4',    group:'Acids',          kind:'acid',  name:'Sulfuric acid',       formula:'H₂SO₄',    anion:'SO₄',    anName:'sulfate',  anVal:2, phStart:1.0, col:'rgba(226,232,240,0.22)', state:'Dilute acid (aq)' },
+      { id:'HNO3',     group:'Acids',          kind:'acid',  name:'Nitric acid',         formula:'HNO₃',     anion:'NO₃',    anName:'nitrate',  anVal:1, phStart:1.1, oxidizing:true, col:'rgba(254,249,195,0.24)', state:'Oxidizing acid (aq)' },
+      { id:'CH3COOH',  group:'Acids',          kind:'acid',  name:'Acetic acid',         formula:'CH₃COOH',  anion:'CH₃COO', anName:'acetate',  anVal:1, phStart:2.9, col:'rgba(226,232,240,0.20)', state:'Weak acid (aq)' },
+
+      { id:'O2',       group:'Gases & Water',  kind:'gas',   name:'Oxygen gas',          formula:'O₂',       col:'rgba(56,189,248,0.14)', state:'Gas (g)' },
+      { id:'Cl2',      group:'Gases & Water',  kind:'gas',   name:'Chlorine gas',        formula:'Cl₂',      col:'rgba(163,230,53,0.28)', state:'Pale yellow-green gas (g)' },
+      { id:'H2O',      group:'Gases & Water',  kind:'water', name:'Water',               formula:'H₂O',      phStart:7.0, col:'rgba(56,189,248,0.22)', state:'Liquid (l)' },
+
+      { id:'CuSO4',    group:'Salt Solutions', kind:'salt',  name:'Copper(II) sulfate',  formula:'CuSO₄',    cat:'Cu', rank:4, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.0, col:'rgba(14,165,233,0.58)', solName:'Bright blue solution', state:'Blue solution (aq)' },
+      { id:'FeSO4',    group:'Salt Solutions', kind:'salt',  name:'Iron(II) sulfate',    formula:'FeSO₄',    cat:'Fe', rank:7, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.2, col:'rgba(74,222,128,0.34)', solName:'Pale green solution', state:'Pale green solution (aq)' },
+      { id:'AgNO3',    group:'Salt Solutions', kind:'salt',  name:'Silver nitrate',      formula:'AgNO₃',    cat:'Ag', rank:2, anion:'NO₃', anName:'nitrate', anVal:1, phStart:6.0, col:'rgba(226,232,240,0.22)', solName:'Clear colorless solution', state:'Clear solution (aq)' },
+      { id:'PbNO3_2',  group:'Salt Solutions', kind:'salt',  name:'Lead(II) nitrate',    formula:'Pb(NO₃)₂', cat:'Pb', rank:6, anion:'NO₃', anName:'nitrate', anVal:1, phStart:5.5, col:'rgba(226,232,240,0.22)', solName:'Clear colorless solution', state:'Clear solution (aq)' }
+    ];
+
+    const SUB = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
+    const toSub = n => String(n).split('').map(c => SUB[c] || c).join('');
+
+    function makeSaltFormula(catSym, catVal, anion, anVal) {
+      const g = (a, b) => b === 0 ? a : g(b, a % b);
+      const d = g(catVal, anVal);
+      const cCnt = anVal / d;
+      const aCnt = catVal / d;
+      const poly = anion.length > 2 || /[₀-₉]/.test(anion);
+      const left = catSym + (cCnt > 1 ? toSub(cCnt) : '');
+      const right = aCnt > 1 ? (poly ? `(${anion})${toSub(aCnt)}` : `${anion}${toSub(aCnt)}`) : anion;
+      return left + right;
+    }
+
+    function phToColor(ph) {
+      if (ph <= 2.5) return '#ef4444';
+      if (ph <= 4.5) return '#f97316';
+      if (ph <= 6.2) return '#eab308';
+      if (ph <= 7.8) return '#22c55e';
+      if (ph <= 10.5) return '#3b82f6';
+      return '#a855f7';
+    }
+
+    // =========================================================
+    // 2. VERIFIED CHEMISTRY ENGINE (RULES + EXCEPTIONS)
+    // =========================================================
+    function evaluateReaction(idA, idB) {
+      const a = GROUP_A.find(x => x.id === idA);
+      const b = GROUP_B.find(x => x.id === idB);
+
+      const H_RANK = 8;
+
+      const baseRes = {
+        a, b,
+        title: `${a.name} + ${b.name}`,
+        occurs: false,
+        category: 'Unreactive Pair',
+        equation: `${a.formula} + ${b.formula} → No Reaction`,
+        gas: 'None',
+        gasBadge: 'No Gas',
+        gasColor: null,
+        reactants: [
+          { name: a.name, formula: a.formula, state: a.state },
+          { name: b.name, formula: b.formula, state: b.state }
+        ],
+        products: [
+          { name: 'No new product formed', formula: 'No Reaction', state: 'Unchanged' }
+        ],
+        colorBefore: b.col,
+        colorAfter: b.col,
+        colorBeforeLabel: b.solName || (b.kind === 'gas' ? b.state : 'Clear medium'),
+        colorAfterLabel: b.solName || 'Unchanged',
+        phBefore: b.phStart || 7.0,
+        phAfter: b.phStart || 7.0,
+        tempLabel: 'No temperature change',
+        tempColor: '#38bdf8',
+        precipitate: null,
+        flame: null,
+        solidTintAfter: a.col,
+        observable: 'No fizzing, no precipitate, and no color change observed.',
+        explain: 'Under standard conditions, these substances do not react significantly.',
+        safety: 'Educational virtual simulation only. Never mix real chemicals without qualified supervision.'
+      };
+
+      // CASE 1: METAL + ACID
+      if (a.kind === 'metal' && b.kind === 'acid') {
+        if (b.id === 'HNO3') {
+          if (a.id === 'Au') {
+            return {
+              ...baseRes,
+              category: 'Noble Metal Resistance',
+              observable: 'Gold remains completely shiny and untouched in pure Nitric acid.',
+              explain: 'Gold sits at the very bottom of the activity series and resists pure Nitric acid alone (it only dissolves in aqua regia, a mixture of HCl and HNO₃).'
+            };
+          }
+          if (a.id === 'Al' || a.id === 'Fe') {
+            return {
+              ...baseRes,
+              category: 'Passivation / Oxidizing Acid Exception',
+              occurs: true,
+              equation: a.id === 'Fe' ? 'Fe(s) + 4HNO₃(aq) → Fe(NO₃)₃(aq) + NO(g)↑ + 2H₂O(l)' : 'With dilute HNO₃: slow reaction; concentrated HNO₃ passivates ' + a.name,
+              gas: 'Nitrogen monoxide (NO) / Nitrogen dioxide (NO₂) — NOT Hydrogen!',
+              gasBadge: 'Gas: NO / NO₂ (Not H₂)',
+              gasColor: '#fb923c',
+              products: [
+                { name: `${a.name}(III) nitrate`, formula: `${a.formula}(NO₃)₃`, state: 'Aqueous salt (aq)' },
+                { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas → brown NO₂ in air (g)' },
+                { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+              ],
+              colorAfter: a.id === 'Fe' ? 'rgba(234,179,8,0.42)' : 'rgba(226,232,240,0.28)',
+              colorAfterLabel: a.id === 'Fe' ? 'Yellow-amber Fe³⁺ solution' : 'Clear solution (passivates if conc.)',
+              phAfter: 2.0,
+              tempLabel: 'Exothermic (Warm)',
+              tempColor: '#fb923c',
+              observable: 'Reddish-brown nitrogen oxide fumes appear above the liquid instead of hydrogen bubbles; concentrated HNO₃ forms a protective oxide film.',
+              explain: 'Nitric acid is a strong oxidizing acid! Instead of releasing H₂ gas, nitrate ions oxidize the metal and are reduced to Nitrogen monoxide (NO), which turns brown NO₂ in air.'
+            };
+          }
+          if (a.id === 'Cu' || a.id === 'Ag') {
+            const eq = a.id === 'Cu'
+              ? '3Cu(s) + 8HNO₃(aq) → 3Cu(NO₃)₂(aq) + 2NO(g)↑ + 4H₂O(l)'
+              : '3Ag(s) + 4HNO₃(aq) → 3AgNO₃(aq) + NO(g)↑ + 2H₂O(l)';
+            const saltF = a.id === 'Cu' ? 'Cu(NO₃)₂' : 'AgNO₃';
+            const saltN = a.id === 'Cu' ? 'Copper(II) nitrate' : 'Silver nitrate';
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Oxidizing Acid Redox Reaction',
+              equation: eq,
+              gas: 'Nitrogen monoxide (NO) — turns reddish-brown NO₂ in air',
+              gasBadge: 'Gas: NO / NO₂',
+              gasColor: '#f97316',
+              products: [
+                { name: saltN, formula: saltF, state: 'Aqueous salt (aq)' },
+                { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
+                { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+              ],
+              colorAfter: a.id === 'Cu' ? 'rgba(14,165,233,0.62)' : 'rgba(226,232,240,0.28)',
+              colorAfterLabel: a.id === 'Cu' ? 'Deep sky-blue Cu(NO₃)₂ solution' : 'Clear AgNO₃ solution',
+              phAfter: 2.2,
+              tempLabel: 'Exothermic (Warm)',
+              tempColor: '#f97316',
+              observable: a.id === 'Cu'
+                ? 'The colorless acid turns vivid sky-blue as Copper(II) nitrate forms, accompanied by brown NO₂ fumes in air!'
+                : 'Silver dissolves into a clear solution while brown nitrogen oxide fumes appear in air.',
+              explain: 'Even though Copper and Silver cannot displace H₂ from dilute HCl, Nitric acid is an oxidizing acid that directly oxidizes Cu and Ag into their nitrate salts while forming NO/NO₂ gas and Water.'
+            };
+          }
+          const saltF = makeSaltFormula(a.formula, a.val, 'NO₃', 1);
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Oxidizing Acid Redox',
+            equation: a.val === 2
+              ? `3${a.formula}(s) + 8HNO₃(aq) → 3${saltF}(aq) + 2NO(g)↑ + 4H₂O(l)`
+              : `3${a.formula}(s) + 4HNO₃(aq) → 3${saltF}(aq) + NO(g)↑ + 2H₂O(l)`,
+            gas: 'Nitrogen oxides (NO / NO₂) — (Note: very dilute cold HNO₃ with Mg can release H₂)',
+            gasBadge: 'Gas: NO / NO₂',
+            gasColor: '#fb923c',
+            products: [
+              { name: `${a.name} nitrate`, formula: saltF, state: 'Aqueous salt (aq)' },
+              { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
+              { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+            ],
+            colorAfter: 'rgba(226,232,240,0.3)',
+            colorAfterLabel: 'Clear colorless nitrate solution',
+            phAfter: 2.8,
+            tempLabel: 'Exothermic (Hot)',
+            tempColor: '#ef4444',
+            observable: 'Rapid bubbling with brown fumes above the solution as the metal dissolves.',
+            explain: 'Because Nitric acid is an oxidizing agent, H⁺ ions are normally reduced to water and nitrogen oxides rather than H₂ gas (except with Mg/Mn in ultra-dilute cold HNO₃).'
+          };
+        }
+
+        if (a.rank < H_RANK) {
+          return {
+            ...baseRes,
+            category: 'Activity Series Exception (No Reaction)',
+            observable: `${a.name} sits untouched in dilute ${b.name}. No bubbles or color change occur.`,
+            explain: `${a.name} (${a.formula}) sits BELOW Hydrogen in the metal reactivity series, so it cannot donate electrons to H⁺ ions in dilute ${b.name}.`
+          };
+        }
+
+        if (a.id === 'Pb' && (b.id === 'HCl' || b.id === 'H2SO4')) {
+          const coat = b.id === 'HCl' ? 'PbCl₂' : 'PbSO₄';
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Surface Passivation (Stops Quickly)',
+            equation: b.id === 'HCl'
+              ? 'Pb(s) + 2HCl(aq) → PbCl₂(s)↓ + H₂(g) (stops rapidly)'
+              : 'Pb(s) + H₂SO₄(aq) → PbSO₄(s)↓ + H₂(g) (stops rapidly)',
+            gas: 'Trace Hydrogen (H₂) briefly, then stops',
+            gasBadge: 'Trace H₂ (Passivated)',
+            gasColor: '#94a3b8',
+            products: [
+              { name: `Insoluble Lead(II) ${b.anName}`, formula: coat, state: 'Protective white crust (s)' },
+              { name: 'Hydrogen (trace)', formula: 'H₂', state: 'Stops quickly (g)' }
+            ],
+            precipitate: { color: '#f8fafc', label: `${coat} coating` },
+            colorAfter: 'rgba(226,232,240,0.34)',
+            colorAfterLabel: `Cloudy white ${coat} layer on Lead`,
+            phAfter: b.phStart + 0.3,
+            tempLabel: 'Minimal heat',
+            tempColor: '#94a3b8',
+            observable: 'A few tiny bubbles appear for a moment, then a white insoluble crust coats the Lead and stops further reaction.',
+            explain: `Although Lead is slightly above Hydrogen, ${coat} is insoluble in cold dilute ${b.name}, forming an airtight layer that shields the Lead underneath.`
+          };
+        }
+
+        const saltF = makeSaltFormula(a.formula, a.val, b.anion, b.anVal);
+        const saltName = `${a.name} ${b.anName}`;
+        let eq = '';
+        if (b.anVal === 1) {
+          if (a.val === 1) eq = `2${a.formula}(s) + 2${b.formula}(aq) → 2${saltF}(aq) + H₂(g)↑`;
+          if (a.val === 2) eq = `${a.formula}(s) + 2${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+          if (a.val === 3) eq = `2${a.formula}(s) + 6${b.formula}(aq) → 2${saltF}(aq) + 3H₂(g)↑`;
+        } else {
+          if (a.val === 1) eq = `2${a.formula}(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+          if (a.val === 2) eq = `${a.formula}(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+          if (a.val === 3) eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${saltF}(aq) + 3H₂(g)↑`;
+        }
+
+        const isViolent = a.rank >= 12;
+        const afterCol = a.id === 'Fe' ? 'rgba(74,222,128,0.34)' : 'rgba(226,232,240,0.25)';
+        const afterLbl = a.id === 'Fe' ? 'Pale green Fe²⁺ solution + H₂ bubbles' : 'Clear salt solution + H₂ bubbles';
+
+        return {
+          ...baseRes,
+          occurs: true,
+          category: isViolent ? 'Vigorous Metal + Acid (Redox)' : 'Metal + Acid (Single Displacement)',
+          equation: eq,
+          gas: 'Hydrogen gas (H₂)',
+          gasBadge: 'Gas: Hydrogen (H₂)',
+          gasColor: '#38bdf8',
+          products: [
+            { name: saltName, formula: saltF, state: 'Aqueous salt (aq)' },
+            { name: 'Hydrogen', formula: 'H₂', state: 'Colorless gas bubbles (g)' }
+          ],
+          colorAfter: afterCol,
+          colorAfterLabel: afterLbl,
+          phAfter: b.id === 'CH3COOH' ? 4.8 : 4.2,
+          tempLabel: isViolent ? 'Highly Exothermic!' : 'Exothermic (Warm)',
+          tempColor: isViolent ? '#ef4444' : '#fb923c',
+          flame: isViolent ? a.flame : null,
+          observable: (isViolent ? 'Extremely rapid fizzing and intense heat! ' : 'Steady stream of colorless Hydrogen gas bubbles rises as the metal dissolves. ') + (a.id === 'Fe' ? 'Solution turns pale green (Fe²⁺).' : ''),
+          explain: `${a.name} is above Hydrogen in the reactivity series, so it transfers electrons to H⁺ ions to form Hydrogen gas (H₂) and ${saltName} (${saltF}).` + (a.id === 'Al' ? ' (Note: Aluminium has a thin Al₂O₃ surface film that dissolves first before rapid bubbling begins.)' : '')
+        };
+      }
+
+      // CASE 2: BASE + ACID (NEUTRALIZATION)
+      if (a.kind === 'base' && b.kind === 'acid') {
+        const catVal = a.oh;
+        const saltF = makeSaltFormula(a.cat, catVal, b.anion, b.anVal);
+        const catName = a.name.split(' ')[0];
+        const saltName = `${catName} ${b.anName}`;
+        let eq = '';
+        if (catVal === 1 && b.anVal === 1) eq = `${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l)`;
+        else if (catVal === 1 && b.anVal === 2) eq = `2${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l)`;
+        else if (catVal === 2 && b.anVal === 1) eq = `${a.formula}(aq) + 2${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l)`;
+        else eq = `${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(s/aq) + 2H₂O(l)`;
+
+        return {
+          ...baseRes,
+          occurs: true,
+          category: 'Acid–Base Neutralization',
+          equation: eq,
+          gas: 'None',
+          gasBadge: 'No Gas Formed',
+          products: [
+            { name: saltName, formula: saltF, state: 'Salt in water (aq)' },
+            { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+          ],
+          colorBefore: 'rgba(226,232,240,0.22)',
+          colorAfter: 'rgba(226,232,240,0.24)',
+          colorBeforeLabel: 'Clear solutions (Red in Universal Indicator)',
+          colorAfterLabel: 'Neutralized solution (Turns Green at pH 7!)',
+          phBefore: b.phStart,
+          phAfter: b.id === 'CH3COOH' ? 8.2 : 7.0,
+          tempLabel: 'Exothermic (Gentle warmth)',
+          tempColor: '#fb923c',
+          observable: 'No gas bubbles. Turn on Universal Indicator above to watch the acidic Red solution shift live into Neutral Emerald Green (pH 7)!',
+          explain: `H⁺ ions from ${b.name} combine with OH⁻ ions from ${a.name} to make neutral Water (H₂O), leaving ${saltName} (${saltF}) dissolved in solution.`
+        };
+      }
+
+      // CASE 3: CARBONATE / BICARBONATE + ACID
+      if (a.kind === 'carb' && b.kind === 'acid') {
+        const catVal = a.cat === 'Ca' ? 2 : 1;
+        const saltF = makeSaltFormula(a.cat, catVal, b.anion, b.anVal);
+        const catName = a.name.split(' ')[0];
+        const saltName = `${catName} ${b.anName}`;
+        let eq = '';
+        if (a.id === 'NaHCO3') {
+          eq = b.anVal === 1
+            ? `NaHCO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+            : `2NaHCO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l) + 2CO₂(g)↑`;
+        } else if (catVal === 1) {
+          eq = b.anVal === 1
+            ? `Na₂CO₃(s) + 2${b.formula}(aq) → 2${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+            : `Na₂CO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`;
+        } else {
+          eq = b.anVal === 1
+            ? `CaCO₃(s) + 2${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+            : `CaCO₃(s) + ${b.formula}(aq) → ${saltF}(s) + H₂O(l) + CO₂(g)↑`;
+        }
+
+        return {
+          ...baseRes,
+          occurs: true,
+          category: 'Acid–Carbonate Reaction',
+          equation: eq,
+          gas: 'Carbon dioxide (CO₂) — turns limewater milky',
+          gasBadge: 'Gas: Carbon dioxide (CO₂)',
+          gasColor: '#2dd4bf',
+          products: [
+            { name: saltName, formula: saltF, state: 'Salt (aq)' },
+            { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' },
+            { name: 'Carbon dioxide', formula: 'CO₂', state: 'Fizzing gas (g)' }
+          ],
+          colorAfter: 'rgba(226,232,240,0.26)',
+          colorAfterLabel: 'Clear solution + vigorous CO₂ fizzing',
+          phBefore: b.phStart,
+          phAfter: 6.5,
+          tempLabel: a.id === 'NaHCO3' ? 'Slightly Endothermic (Cool)' : 'Mildly Exothermic',
+          tempColor: a.id === 'NaHCO3' ? '#38bdf8' : '#fb923c',
+          observable: 'Rapid fizzing (effervescence) of Carbon dioxide gas as the white carbonate dissolves. (With Universal Indicator, red fades toward yellow/green as acid is consumed.)',
+          explain: `Acid reacts with carbonate ions to form unstable carbonic acid (H₂CO₃), which instantly breaks down into Water (H₂O) and bubbling Carbon dioxide gas (CO₂).`
+        };
+      }
+
+      // CASE 4: ELEMENT + OXYGEN (O2)
+      if (b.id === 'O2') {
+        if (a.id === 'Ag' || a.id === 'Au') {
+          return {
+            ...baseRes,
+            category: 'Noble Metal Stability',
+            observable: `${a.name} stays bright and does not oxidize in Oxygen gas under normal heating.`,
+            explain: `${a.name} is a noble metal with very low reactivity toward Oxygen, which is why silver and gold jewelry stay shiny!`
+          };
+        }
+        const oxMap = {
+          K:  ['4K(s) + O₂(g) → 2K₂O(s)', 'Potassium oxide', 'K₂O', 'Violet flame; white/yellowish solid oxide forms.'],
+          Na: ['4Na(s) + O₂(g) → 2Na₂O(s)', 'Sodium oxide', 'Na₂O', 'Bright golden-yellow flame; white oxide powder forms.'],
+          Ca: ['2Ca(s) + O₂(g) → 2CaO(s)', 'Calcium oxide', 'CaO', 'Brick-red glow; white quicklime (CaO) forms.'],
+          Mg: ['2Mg(s) + O₂(g) → 2MgO(s)', 'Magnesium oxide', 'MgO', 'Dazzling white light; white powdery Magnesium oxide forms.'],
+          Al: ['4Al(s) + 3O₂(g) → 2Al₂O₃(s)', 'Aluminium oxide', 'Al₂O₃', 'Forms a tough, protective clear/white Aluminium oxide layer.'],
+          Zn: ['2Zn(s) + O₂(g) → 2ZnO(s)', 'Zinc oxide', 'ZnO', 'Burns with a bluish-green flame; forms Zinc oxide (yellow hot, white cool).'],
+          Fe: ['3Fe(s) + 2O₂(g) → Fe₃O₄(s)', 'Iron(II,III) oxide', 'Fe₃O₄', 'Showers of bright orange sparks; black magnetic Iron oxide forms.'],
+          Pb: ['2Pb(s) + O₂(g) → 2PbO(s)', 'Lead(II) oxide', 'PbO', 'Forms yellowish Lead(II) oxide (litharge) when heated.'],
+          Cu: ['2Cu(s) + O₂(g) → 2CuO(s)', 'Copper(II) oxide', 'CuO', 'Reddish-brown Copper turns black as Copper(II) oxide coats the surface!'],
+          C:  ['C(s) + O₂(g) → CO₂(g)↑', 'Carbon dioxide', 'CO₂', 'Glows red-orange and turns completely into colorless Carbon dioxide gas.'],
+          S:  ['S(s) + O₂(g) → SO₂(g)↑', 'Sulfur dioxide', 'SO₂', 'Melts and burns with a vivid sky-blue flame, releasing pungent Sulfur dioxide gas.'],
+          P:  ['4P(s) + 5O₂(g) → P₄O₁₀(s)', 'Tetraphosphorus decoxide', 'P₄O₁₀', 'Bright yellow-white flame with dense white clouds of P₄O₁₀.']
+        };
+        if (oxMap[a.id]) {
+          const [eq, pName, pForm, obs] = oxMap[a.id];
+          const isGasP = a.id === 'C' || a.id === 'S';
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Oxidation / Combination Reaction',
+            equation: eq,
+            gas: isGasP ? `${pName} (${pForm})` : 'None (Oxygen is consumed)',
+            gasBadge: isGasP ? `Gas: ${pForm}` : 'Solid Oxide Formed',
+            gasColor: isGasP ? '#2dd4bf' : null,
+            products: [{ name: pName, formula: pForm, state: isGasP ? 'Gas (g)' : 'Solid oxide (s)' }],
+            solidTintAfter: a.id === 'Cu' || a.id === 'Fe' ? '#1e293b' : '#f8fafc',
+            flame: a.flame || '#fb923c',
+            tempLabel: 'Strongly Exothermic!',
+            tempColor: '#ef4444',
+            colorBeforeLabel: 'Colorless Oxygen gas',
+            colorAfterLabel: a.id === 'Cu' ? 'Black CuO coating on Copper' : `${pName} formed`,
+            observable: obs,
+            explain: `${a.name} combines with Oxygen gas during oxidation to form ${pName} (${pForm}).`
+          };
+        }
+      }
+
+      // CASE 5: ELEMENT + CHLORINE (Cl2)
+      if (b.id === 'Cl2') {
+        if (a.kind === 'metal' && a.id !== 'Au') {
+          const v = a.id === 'Fe' ? 3 : a.val;
+          const saltF = makeSaltFormula(a.formula, v, 'Cl', 1);
+          const saltN = a.id === 'Fe' ? 'Iron(III) chloride' : `${a.name} chloride`;
+          const eq = v === 1
+            ? `2${a.formula}(s) + Cl₂(g) → 2${saltF}(s)`
+            : v === 2
+              ? `${a.formula}(s) + Cl₂(g) → ${saltF}(s)`
+              : `2${a.formula}(s) + 3Cl₂(g) → 2${saltF}(s)`;
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Synthesis (Metal + Non-metal)',
+            equation: eq,
+            gas: 'None (Greenish Chlorine gas is consumed)',
+            gasBadge: 'Ionic Solid Formed',
+            products: [{ name: saltN, formula: saltF, state: 'Ionic solid (s)' }],
+            colorAfter: 'rgba(226,232,240,0.16)',
+            colorBeforeLabel: 'Pale green Chlorine gas',
+            colorAfterLabel: `Green color fades → ${saltN}`,
+            solidTintAfter: a.id === 'Fe' ? '#92400e' : (a.id === 'Cu' ? '#78350f' : '#f8fafc'),
+            flame: a.id === 'Na' || a.id === 'K' ? '#facc15' : null,
+            tempLabel: 'Exothermic',
+            tempColor: '#fb923c',
+            observable: `The pale yellow-green Chlorine gas fades as ${a.name} transfers electrons to Chlorine, forming solid ${saltN}.`,
+            explain: `${a.name} loses electrons while Chlorine atoms gain 1 electron each to form Cl⁻ ions, building the ionic crystal ${saltF}.`
+          };
+        }
+      }
+
+      // CASE 6: METAL + WATER (H2O)
+      if (a.kind === 'metal' && b.id === 'H2O') {
+        if (a.rank >= 12) {
+          const hydF = a.val === 1 ? `${a.formula}OH` : `${a.formula}(OH)₂`;
+          const eq = a.val === 1
+            ? `2${a.formula}(s) + 2H₂O(l) → 2${hydF}(aq) + H₂(g)↑`
+            : `${a.formula}(s) + 2H₂O(l) → ${hydF}(aq) + H₂(g)↑`;
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Active Metal + Cold Water',
+            equation: eq,
+            gas: 'Hydrogen gas (H₂)',
+            gasBadge: 'Gas: Hydrogen (H₂)',
+            gasColor: '#38bdf8',
+            products: [
+              { name: `${a.name} hydroxide`, formula: hydF, state: 'Alkaline solution (aq)' },
+              { name: 'Hydrogen', formula: 'H₂', state: 'Gas (g)' }
+            ],
+            phBefore: 7.0,
+            phAfter: 13.0,
+            colorAfter: a.id === 'Ca' ? 'rgba(241,245,249,0.45)' : 'rgba(56,189,248,0.22)',
+            colorBeforeLabel: 'Neutral Water (Green in Indicator)',
+            colorAfterLabel: 'Turns strongly alkaline (Purple in Indicator!)',
+            flame: a.id === 'K' ? '#d946ef' : (a.id === 'Na' ? '#facc15' : null),
+            tempLabel: 'Strongly Exothermic!',
+            tempColor: '#ef4444',
+            observable: `${a.name} fizzes rapidly releasing H₂ gas` + (a.id === 'K' ? ' and ignites with a lilac flame!' : (a.id === 'Ca' ? ', turning water cloudy white!' : '! Turn on Universal Indicator to watch neutral Green turn Purple!')),
+            explain: `Group 1 and Calcium metals are reactive enough to split cold Water molecules, producing alkaline ${a.name} hydroxide and Hydrogen gas.`
+          };
+        }
+        if (a.rank >= 7) {
+          return {
+            ...baseRes,
+            category: 'Requires Steam (No Reaction in Cold Water)',
+            observable: `${a.name} shows virtually no reaction in cold water.`,
+            explain: `${a.name} is moderately reactive—it will not react briskly with cold water, though when strongly heated it reacts with STEAM (H₂O gas) to form ${a.name} oxide and H₂.`
+          };
+        }
+        return {
+          ...baseRes,
+          category: 'Unreactive With Water or Steam',
+          observable: `${a.name} does not react with cold water or steam.`,
+          explain: `${a.name} sits below Hydrogen in the reactivity series, so it cannot displace Hydrogen from water.`
+        };
+      }
+
+      // CASE 7: METAL + SALT SOLUTION (SINGLE DISPLACEMENT)
+      if (a.kind === 'metal' && b.kind === 'salt') {
+        if (a.rank >= 12) {
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Water Preference Exception',
+            equation: `2${a.formula}(s) + 2H₂O(l) → 2${a.formula}OH(aq) + H₂(g)↑ (reacts with water first!)`,
+            gas: 'Hydrogen gas (H₂)',
+            gasBadge: 'Gas: H₂ (With Water)',
+            gasColor: '#38bdf8',
+            products: [
+              { name: `${a.name} hydroxide`, formula: `${a.formula}(OH)${a.val > 1 ? '₂' : ''}`, state: 'Alkaline (aq)' },
+              { name: 'Hydrogen', formula: 'H₂', state: 'Gas (g)' }
+            ],
+            phAfter: 12.0,
+            tempLabel: 'Exothermic',
+            tempColor: '#ef4444',
+            observable: `Instead of cleanly plating out the other metal, ${a.name} reacts violently with the water in the solution first!`,
+            explain: `Very reactive metals (K, Na, Ca) react directly with water before simple salt displacement, forming hydroxides and H₂ gas.`
+          };
+        }
+
+        if (a.rank <= b.rank) {
+          return {
+            ...baseRes,
+            category: 'Activity Series — No Displacement',
+            observable: `${a.name} cannot displace the metal in ${b.name}; the ${b.solName} stays unchanged.`,
+            explain: `${a.name} is LESS reactive than the metal ion already dissolved in ${b.name}, so no displacement occurs.`
+          };
+        }
+
+        const newSaltF = makeSaltFormula(a.formula, a.val, b.anion, b.anVal);
+        const newSaltN = `${a.name} ${b.anName}`;
+        const dispName = b.cat === 'Cu' ? 'Copper' : (b.cat === 'Fe' ? 'Iron' : (b.cat === 'Ag' ? 'Silver' : 'Lead'));
+        const dispCol  = b.cat === 'Cu' ? '#f97316' : (b.cat === 'Ag' ? '#f8fafc' : '#64748b');
+
+        let eq = '';
+        const c2Val = (b.cat === 'Ag') ? 1 : 2;
+        if (a.val === 2 && c2Val === 2 && b.anVal === 2) eq = `${a.formula}(s) + ${b.formula}(aq) → ${newSaltF}(aq) + ${b.cat}(s)`;
+        else if (a.val === 2 && c2Val === 1) eq = `${a.formula}(s) + 2${b.formula}(aq) → ${newSaltF}(aq) + 2${b.cat}(s)`;
+        else if (a.val === 2 && c2Val === 2 && b.anVal === 1) eq = `${a.formula}(s) + ${b.formula}(aq) → ${newSaltF}(aq) + ${b.cat}(s)`;
+        else if (a.val === 3 && c2Val === 2 && b.anVal === 2) eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+        else if (a.val === 3 && c2Val === 1) eq = `${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+        else eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+
+        let afterCol = 'rgba(226,232,240,0.26)';
+        let afterLbl = 'Colorless solution';
+        if (a.id === 'Cu') { afterCol = 'rgba(14,165,233,0.62)'; afterLbl = 'Turns vivid Sky Blue (Cu²⁺)!'; }
+        else if (a.id === 'Fe') { afterCol = 'rgba(74,222,128,0.38)'; afterLbl = 'Turns Pale Green (Fe²⁺)!'; }
+
+        return {
+          ...baseRes,
+          occurs: true,
+          category: 'Metal Displacement (Live Color Change!)',
+          equation: eq,
+          gas: 'None',
+          gasBadge: `Deposits ${dispName} (${b.cat})`,
+          products: [
+            { name: newSaltN, formula: newSaltF, state: 'Aqueous salt (aq)' },
+            { name: dispName, formula: b.cat, state: 'Deposited solid (s)' }
+          ],
+          colorAfter: afterCol,
+          colorAfterLabel: afterLbl,
+          solidTintAfter: dispCol,
+          precipitate: { color: dispCol, label: `${b.cat} deposit` },
+          tempLabel: 'Exothermic (Warm)',
+          tempColor: '#fb923c',
+          observable: `${b.solName} changes to ${afterLbl}, while solid ${dispName} coats the ${a.name}!`,
+          explain: `${a.name} is higher than ${dispName} in the reactivity series, so ${a.name} gives electrons to ${b.cat} ions and displaces ${dispName} out of solution.`
+        };
+      }
+
+      // CASE 8: BASE / CARBONATE + SALT SOLUTION (PRECIPITATION!)
+      if ((a.kind === 'base' || a.kind === 'carb') && b.kind === 'salt') {
+        if (b.cat === 'Cu') {
+          const isCarb = a.kind === 'carb';
+          const pptF = isCarb ? 'CuCO₃' : 'Cu(OH)₂';
+          const pptN = isCarb ? 'Copper(II) carbonate' : 'Copper(II) hydroxide';
+          const pptCol = isCarb ? '#2dd4bf' : '#0284c7';
+          const catName = a.name.split(' ')[0];
+          const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'SO₄', 2);
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Double Displacement (Colored Precipitate!)',
+            equation: `${a.id === 'NaOH' || a.id === 'KOH' ? '2' : ''}${a.formula}(aq) + CuSO₄(aq) → ${pptF}(s)↓ + ${saltF}(aq)`,
+            gas: 'None',
+            gasBadge: `Precipitate: ${pptF}`,
+            products: [
+              { name: pptN, formula: pptF, state: isCarb ? 'Turquoise precipitate (s)' : 'Deep blue precipitate (s)' },
+              { name: `${catName} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
+            ],
+            colorAfter: 'rgba(226,232,240,0.28)',
+            colorAfterLabel: `${isCarb ? 'Turquoise' : 'Deep blue'} ${pptF} solid settles!`,
+            precipitate: { color: pptCol, label: `${pptF} precipitate` },
+            phBefore: b.phStart,
+            phAfter: 7.5,
+            tempLabel: 'Room temperature',
+            tempColor: '#38bdf8',
+            observable: `Instant ${isCarb ? 'turquoise-green' : 'royal-blue'} cloudy precipitate of ${pptN} forms and settles to the bottom!`,
+            explain: `Cu²⁺ ions lock onto ${isCarb ? 'CO₃²⁻' : 'OH⁻'} ions to form insoluble ${pptF}(s), pulling the blue color out of the liquid as a solid precipitate.`
+          };
+        }
+        if (b.cat === 'Fe' && a.kind === 'base') {
+          const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'SO₄', 2);
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Double Displacement (Precipitate)',
+            equation: `${a.oh === 1 ? '2' : ''}${a.formula}(aq) + FeSO₄(aq) → Fe(OH)₂(s)↓ + ${saltF}(aq)`,
+            gas: 'None',
+            gasBadge: 'Precipitate: Fe(OH)₂',
+            products: [
+              { name: 'Iron(II) hydroxide', formula: 'Fe(OH)₂', state: 'Dirty-green precipitate (s)' },
+              { name: `${a.name.split(' ')[0]} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
+            ],
+            colorAfter: 'rgba(226,232,240,0.25)',
+            colorAfterLabel: 'Dirty-green Fe(OH)₂ precipitate settles',
+            precipitate: { color: '#15803d', label: 'Fe(OH)₂ solid' },
+            observable: 'A gelatinous dirty-green solid of Iron(II) hydroxide appears immediately.',
+            explain: 'Fe²⁺ ions combine with hydroxide (OH⁻) ions to form insoluble Iron(II) hydroxide.'
+          };
+        }
+        if (b.cat === 'Ag' && a.kind === 'base') {
+          const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'NO₃', 1);
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Double Displacement (Oxide Precipitate)',
+            equation: `${a.oh === 1 ? '2' : ''}${a.formula}(aq) + 2AgNO₃(aq) → Ag₂O(s)↓ + 2${saltF}(aq) + H₂O(l)`,
+            gas: 'None',
+            gasBadge: 'Precipitate: Ag₂O',
+            products: [
+              { name: 'Silver(I) oxide', formula: 'Ag₂O', state: 'Dark brown precipitate (s)' },
+              { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' },
+              { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+            ],
+            colorAfter: 'rgba(226,232,240,0.28)',
+            colorAfterLabel: 'Dark brown Ag₂O solid settles',
+            precipitate: { color: '#78350f', label: 'Ag₂O brown solid' },
+            observable: 'A muddy brown precipitate of Silver(I) oxide forms immediately.',
+            explain: 'Silver hydroxide is unstable and instantly converts into dark brown Silver(I) oxide and water.'
+          };
+        }
+        if (b.cat === 'Pb') {
+          const isCarb = a.kind === 'carb';
+          const pptF = isCarb ? 'PbCO₃' : 'Pb(OH)₂';
+          const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'NO₃', 1);
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Double Displacement (White Precipitate)',
+            equation: `${a.oh === 1 || a.cat === 'Na' ? '2' : ''}${a.formula}(aq) + Pb(NO₃)₂(aq) → ${pptF}(s)↓ + 2${saltF}(aq)`.replace('2Na₂CO₃', 'Na₂CO₃'),
+            gas: 'None',
+            gasBadge: `Precipitate: ${pptF}`,
+            products: [
+              { name: `Lead(II) ${isCarb ? 'carbonate' : 'hydroxide'}`, formula: pptF, state: 'White precipitate (s)' },
+              { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' }
+            ],
+            colorAfter: 'rgba(241,245,249,0.45)',
+            colorAfterLabel: `White ${pptF} precipitate settles`,
+            precipitate: { color: '#f8fafc', label: `${pptF} solid` },
+            observable: `Thick white ${pptF} precipitate drops out of the clear mixture.`,
+            explain: `Pb²⁺ ions react with ${isCarb ? 'carbonate' : 'hydroxide'} ions to form an insoluble white lead salt.`
+          };
+        }
+      }
+
+      // CASE 9: BASE / CARBONATE + WATER
+      if ((a.kind === 'base' || a.kind === 'carb') && b.id === 'H2O') {
+        const isBase = a.kind === 'base';
+        return {
+          ...baseRes,
+          occurs: true,
+          category: 'Dissolution (Aqueous Solution)',
+          equation: `${a.formula}(s) + H₂O(l) → ${a.formula}(aq) (alkaline solution)`,
+          gas: 'None',
+          gasBadge: 'Alkaline Solution',
+          products: [{ name: `Aqueous ${a.name}`, formula: `${a.formula}(aq)`, state: 'Alkaline (pH > 7)' }],
+          phBefore: 7.0,
+          phAfter: isBase ? 13.0 : (a.id === 'NaHCO3' ? 8.3 : 11.2),
+          colorBeforeLabel: 'Neutral Water (Green in Indicator)',
+          colorAfterLabel: isBase ? 'Strong alkali (Purple in Indicator)' : 'Mildly/moderately alkaline (Blue-Purple)',
+          tempLabel: isBase ? 'Exothermic (Dissolving)' : 'Minimal change',
+          tempColor: isBase ? '#fb923c' : '#38bdf8',
+          observable: a.id === 'CaCO3'
+            ? 'Calcium carbonate is practically insoluble in pure water (chalk settles at the bottom).'
+            : `${a.name} dissolves to make an alkaline solution—turn on Universal Indicator to watch Green turn Blue/Purple!`,
+          explain: a.id === 'CaCO3'
+            ? 'Calcium carbonate is nearly insoluble in neutral water (it needs acid or dissolved CO₂ to dissolve).'
+            : `${a.name} dissolves in water to raise the pH above 7.`
+        };
+      }
+
+      return {
+        ...baseRes,
+        explain: `No standard reaction occurs between ${a.name} and ${b.name} under normal room conditions. (If specialized extreme temperature/pressure conditions are used, further verification is required.)`
+      };
+    }
+
+    // =========================================================
+    // 3. STATE & DROPDOWN SETUP
+    // =========================================================
+    let currentRxn = null;
+    let progress = 0;
+    let isPlaying = false;
+    let speed = 1;
+    let lastTs = null;
+    let useIndicator = false;
+
+    const selA = document.getElementById('selA');
+    const selB = document.getElementById('selB');
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function populateDropdowns() {
+      const makeGroups = (list, target) => {
+        const groups = {};
+        list.forEach(item => {
+          if (!groups[item.group]) groups[item.group] = [];
+          groups[item.group].push(item);
+        });
+        target.innerHTML = '';
+        for (const [gName, items] of Object.entries(groups)) {
+          const og = document.createElement('optgroup');
+          og.label = gName;
+          items.forEach(it => {
+            const opt = document.createElement('option');
+            opt.value = it.id;
+            opt.textContent = `${it.name} (${it.formula})`;
+            og.appendChild(opt);
+          });
+          target.appendChild(og);
+        }
+      };
+      makeGroups(GROUP_A, selA);
+      makeGroups(GROUP_B, selB);
+      selA.value = 'Zn';
+      selB.value = 'HCl';
+    }
+
+    function runSelectedPair(autoPlay = true) {
+      currentRxn = evaluateReaction(selA.value, selB.value);
+
+      document.querySelectorAll('.presets-row .chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.a === selA.value && c.dataset.b === selB.value);
+      });
+
+      document.getElementById('rxnTitle').textContent = currentRxn.title;
+      document.getElementById('balancedEq').textContent = currentRxn.equation;
+
+      document.getElementById('rxnBadges').innerHTML = `
+        <span class="badge ${currentRxn.occurs ? 'yes' : 'no'}">${currentRxn.occurs ? '✔ Reaction Occurs' : '✖ No Reaction'}</span>
+        <span class="badge gas">${currentRxn.gasBadge}</span>
+        <span class="badge">${currentRxn.category}</span>
+      `;
+
+      document.getElementById('reactantsList').innerHTML = currentRxn.reactants.map(r => `
+        <div class="compound-pill">
+          <div><div class="compound-name">${r.name}</div><div class="compound-state">${r.state}</div></div>
+          <div class="compound-formula">${r.formula}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('productsList').innerHTML = currentRxn.products.map(p => `
+        <div class="compound-pill">
+          <div><div class="compound-name">${p.name}</div><div class="compound-state">${p.state}</div></div>
+          <div class="compound-formula">${p.formula}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('infoType').textContent = currentRxn.category;
+      document.getElementById('infoGas').textContent = currentRxn.gas;
+      document.getElementById('infoObs').textContent = currentRxn.observable;
+      document.getElementById('infoExplain').textContent = currentRxn.explain;
+      document.getElementById('infoSafety').textContent = '⚠ Safety: ' + currentRxn.safety;
+
+      progress = 0;
+      document.getElementById('timeSlider').value = 0;
+      isPlaying = autoPlay;
+      updatePlayBtn();
+      updateSensors();
+      drawScene();
+    }
+
+    // =========================================================
+    // 4. COLOR INTERPOLATION & LIVE BEAKER + MOLECULAR CANVAS
+    // =========================================================
+    function parseRGBA(str) {
+      if (!str) return [226, 232, 240, 0.2];
+      if (str.startsWith('#')) {
+        const hex = str.slice(1);
+        return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16), 0.72];
+      }
+      const m = str.match(/[\d.]+/g);
+      return m ? m.map(Number) : [226, 232, 240, 0.2];
+    }
+
+    function mixRGBA(c1, c2, t) {
+      const a = parseRGBA(c1);
+      const b = parseRGBA(c2);
+      const lerp = (x, y) => x + (y - x) * t;
+      return `rgba(${Math.round(lerp(a[0], b[0]))}, ${Math.round(lerp(a[1], b[1]))}, ${Math.round(lerp(a[2], b[2]))}, ${lerp(a[3], b[3]).toFixed(2)})`;
+    }
+
+    function updateSensors() {
+      const r = currentRxn;
+      const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
+      const curPH = r.phBefore + (r.phAfter - r.phBefore) * t;
+
+      const liquidCol = useIndicator
+        ? mixRGBA(phToColor(r.phBefore), phToColor(r.phAfter), t)
+        : mixRGBA(r.colorBefore, r.colorAfter, t);
+
+      document.getElementById('swatchColor').style.background = liquidCol;
+      document.getElementById('valColor').textContent = t < 0.45 ? r.colorBeforeLabel : r.colorAfterLabel;
+
+      document.getElementById('swatchPH').style.background = phToColor(curPH);
+      document.getElementById('valPH').textContent = r.b.kind === 'gas'
+        ? 'Gas-phase reaction'
+        : `pH ${curPH.toFixed(1)} (${curPH < 6.2 ? 'Acidic' : curPH > 7.8 ? 'Alkaline' : 'Neutral'})`;
+
+      document.getElementById('swatchTemp').style.background = r.tempColor;
+      document.getElementById('valTemp').textContent = r.tempLabel;
+    }
+
+    function resizeCanvas() {
+      const box = document.getElementById('canvasBox');
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (!w || !h) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return true;
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function drawAtomBadge(x, y, label, col, r) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 2, x, y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, col);
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#06101f';
+      ctx.font = `800 ${Math.max(9, Math.round(r * 0.62))}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y);
+      ctx.restore();
+    }
+
+    function drawScene() {
+      const box = document.getElementById('canvasBox');
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (!w || !h) return;
+      if (canvas.width === 0) resizeCanvas();
+
+      ctx.clearRect(0, 0, w, h);
+      const r = currentRxn;
+      const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
+
+      const phaseEl = document.getElementById('phaseLabel');
+      if (progress < 0.25) phaseEl.textContent = 'Stage 1: Reactants Ready';
+      else if (progress < 0.72) phaseEl.textContent = r.occurs ? 'Stage 2: Reacting & Color Changing' : 'Stage 2: Testing Reactivity';
+      else phaseEl.textContent = r.occurs ? 'Stage 3: Reaction Complete' : 'Stage 3: No Reaction Occurs';
+
+      const compact = w < 520;
+      const beakerCx = compact ? w * 0.27 : w * 0.26;
+      const beakerW = compact ? 112 : 146;
+      const beakerH = compact ? 156 : 185;
+      const beakerX = beakerCx - beakerW / 2;
+      const beakerY = (h - beakerH) / 2 + 12;
+
+      const liqCol = useIndicator
+        ? mixRGBA(phToColor(r.phBefore), phToColor(r.phAfter), t)
+        : mixRGBA(r.colorBefore, r.colorAfter, t);
+
+      const liqTop = beakerY + beakerH * 0.28;
+      const liqH = beakerH * 0.72;
+      ctx.save();
+      roundRect(ctx, beakerX + 3, liqTop, beakerW - 6, liqH - 3, 10);
+      ctx.fillStyle = liqCol;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(beakerCx, liqTop, (beakerW - 10) / 2, 5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fill();
+
+      if (r.a.kind === 'metal' || r.a.id === 'CaCO3' || r.a.kind === 'nonmetal') {
+        const solidShrink = (r.occurs && r.b.id !== 'O2') ? (1 - t * 0.65) : 1;
+        const solidW = 36 * Math.max(0.35, solidShrink);
+        const solidH = 15 * Math.max(0.35, solidShrink);
+        const sCol = (r.occurs && t > 0.4 && r.solidTintAfter) ? r.solidTintAfter : r.a.col;
+        roundRect(ctx, beakerCx - solidW / 2, beakerY + beakerH - solidH - 8, solidW, solidH, 4);
+        ctx.fillStyle = sCol;
+        ctx.fill();
+      }
+
+      if (r.precipitate && t > 0.15) {
+        const pAlpha = Math.min(0.95, (t - 0.15) * 1.4);
+        ctx.globalAlpha = pAlpha;
+        roundRect(ctx, beakerX + 10, beakerY + beakerH - 18, beakerW - 20, 12, 5);
+        ctx.fillStyle = r.precipitate.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (r.flame && progress > 0.2 && progress < 0.92) {
+        const fAlpha = Math.sin(((progress - 0.2) / 0.72) * Math.PI);
+        const fg = ctx.createRadialGradient(beakerCx, liqTop + 18, 4, beakerCx, liqTop + 18, 52);
+        fg.addColorStop(0, r.flame);
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = fAlpha * 0.85;
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(beakerCx, liqTop + 18, 52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (r.gasColor && progress > 0.18) {
+        for (let i = 0; i < 9; i++) {
+          const cycle = (progress * 2.4 + i * 0.13) % 1;
+          const bx = beakerCx + Math.sin(i * 2.3 + progress * 6) * (beakerW * 0.3);
+          const by = beakerY + beakerH - 14 - cycle * (beakerH + 22);
+          ctx.beginPath();
+          ctx.arc(bx, by, 3.2 + (i % 2) * 1.5, 0, Math.PI * 2);
+          ctx.strokeStyle = r.gasColor;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(beakerX - 6, beakerY);
+      ctx.lineTo(beakerX, beakerY + 8);
+      ctx.lineTo(beakerX, beakerY + beakerH - 10);
+      ctx.quadraticCurveTo(beakerX, beakerY + beakerH, beakerX + 10, beakerY + beakerH);
+      ctx.lineTo(beakerX + beakerW - 10, beakerY + beakerH);
+      ctx.quadraticCurveTo(beakerX + beakerW, beakerY + beakerH, beakerX + beakerW, beakerY + beakerH - 10);
+      ctx.lineTo(beakerX + beakerW, beakerY + 8);
+      ctx.lineTo(beakerX + beakerW + 6, beakerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 11.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(useIndicator ? 'Universal Indicator' : 'Live Reaction Beaker', beakerCx, beakerY + beakerH + 18);
+      ctx.restore();
+
+      const molCx = compact ? w * 0.71 : w * 0.68;
+      const molCy = h * 0.50;
+      const atomR = compact ? 16 : 21;
+      const spread = compact ? 44 : 68;
+
+      ctx.save();
+      const topTxt = r.occurs
+        ? (r.gasColor ? `Releasing ${r.gasBadge.replace('Gas: ', '')}` : r.category)
+        : 'No Electron Transfer / No Reaction';
+      ctx.font = `700 ${compact ? 10.5 : 12}px Inter, sans-serif`;
+      const tw = Math.min(w * 0.55, ctx.measureText(topTxt).width + 24);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = r.occurs ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.45)';
+      roundRect(ctx, molCx - tw / 2, 16, tw, 24, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = r.occurs ? '#7dd3fc' : '#fde68a';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(topTxt, molCx, 28);
+      ctx.restore();
+
+      if (progress < 0.5) {
+        const approach = Math.sin((progress / 0.5) * (Math.PI / 2));
+        const dx = r.occurs ? spread * (1 - approach * 0.58) : spread * (1 - Math.sin((progress / 0.5) * Math.PI) * 0.35);
+        drawAtomBadge(molCx - dx, molCy, r.a.formula.slice(0, 6), r.a.col, atomR);
+        drawAtomBadge(molCx + dx, molCy, r.b.formula.slice(0, 6), r.b.kind === 'gas' ? '#38bdf8' : '#22c55e', atomR);
+
+        if (r.occurs && progress > 0.3) {
+          ctx.save();
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '800 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ Reacting...', molCx, molCy - atomR - 16);
+          ctx.restore();
+        }
+      } else {
+        const sep = Math.min(1, (progress - 0.5) / 0.45);
+        const pCount = r.products.length;
+        const pSpread = compact ? 42 : 66;
+        r.products.forEach((prod, idx) => {
+          const offset = pCount === 1 ? 0 : (-pSpread + (2 * pSpread * idx) / (pCount - 1)) * sep;
+          const py = (prod.formula === 'H₂' || prod.formula === 'CO₂' || prod.formula === 'NO')
+            ? molCy - 36 * sep
+            : molCy + (idx === 1 && pCount > 1 ? 10 : 0);
+          const pCol = !r.occurs ? '#fbbf24' : (idx === 0 ? '#38bdf8' : (prod.formula === 'H₂O' ? '#60a5fa' : '#2dd4bf'));
+          drawAtomBadge(molCx + offset, py, prod.formula.slice(0, 8), pCol, atomR);
+        });
+      }
+
+      ctx.save();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `700 ${compact ? 10.5 : 12}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(r.occurs ? 'Products Formed' : 'Reactants Unchanged', molCx, h - 22);
+      ctx.restore();
+    }
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (canvas.width === 0) resizeCanvas();
+
+      if (isPlaying) {
+        progress += dt * 0.28 * speed;
+        if (progress >= 1) {
+          progress = 1;
+          isPlaying = false;
+          updatePlayBtn();
+        }
+        document.getElementById('timeSlider').value = Math.round(progress * 100);
+        updateSensors();
+        drawScene();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function updatePlayBtn() {
+      document.getElementById('btnPlayPause').textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    selA.onchange = () => runSelectedPair(true);
+    selB.onchange = () => runSelectedPair(true);
+
+    document.querySelectorAll('.presets-row .chip').forEach(btn => {
+      btn.onclick = () => {
+        selA.value = btn.dataset.a;
+        selB.value = btn.dataset.b;
+        runSelectedPair(true);
+      };
+    });
+
+    document.getElementById('chkIndicator').onchange = e => {
+      useIndicator = e.target.checked;
+      updateSensors();
+      drawScene();
+    };
+
+    document.getElementById('btnPlayPause').onclick = () => {
+      if (progress >= 1) progress = 0;
+      isPlaying = !isPlaying;
+      updatePlayBtn();
+    };
+
+    document.getElementById('btnReplay').onclick = () => {
+      progress = 0;
+      isPlaying = true;
+      updatePlayBtn();
+    };
+
+    document.getElementById('btnReset').onclick = () => {
+      progress = 0;
+      isPlaying = false;
+      document.getElementById('timeSlider').value = 0;
+      updatePlayBtn();
+      updateSensors();
+      drawScene();
+    };
+
+    document.getElementById('timeSlider').oninput = e => {
+      isPlaying = false;
+      updatePlayBtn();
+      progress = parseInt(e.target.value, 10) / 100;
+      updateSensors();
+      drawScene();
+    };
+
+    document.getElementById('speedSelect').onchange = e => {
+      speed = parseFloat(e.target.value);
+    };
+
+    // =========================================================
+    // 5. LEARNING MODE QUIZ
+    // =========================================================
+    const QUIZ = {
+      beginner: [
+        { q: 'Which gas is released when Zinc reacts with dilute Hydrochloric acid?', opts: ['Oxygen (O₂)', 'Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Chlorine (Cl₂)'], ans: 1, exp: 'Zn + 2HCl → ZnCl₂ + H₂(g). Zinc is above Hydrogen in the reactivity series.' },
+        { q: 'What color does Universal Indicator turn when an acid and base neutralize at pH 7?', opts: ['Red', 'Emerald Green', 'Purple', 'Black'], ans: 1, exp: 'Neutral pH 7 turns Universal Indicator emerald green.' },
+        { q: 'What happens when Copper is placed into dilute Hydrochloric acid?', opts: ['Hydrogen gas bubbles out', 'No reaction occurs', 'Solution turns purple', 'Copper melts'], ans: 1, exp: 'Copper sits below Hydrogen in the reactivity series, so it does not react with dilute HCl.' },
+        { q: 'Which gas turns limewater milky when Calcium carbonate reacts with Hydrochloric acid?', opts: ['Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Nitrogen (N₂)', 'Oxygen (O₂)'], ans: 1, exp: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂(g).' }
+      ],
+      intermediate: [
+        { q: 'When Iron reacts with bright blue Copper(II) sulfate solution, what color does the solution turn?', opts: ['Bright red', 'Pale green (Fe²⁺)', 'Deep purple', 'Stays dark blue'], ans: 1, exp: 'Fe + CuSO₄ → FeSO₄ + Cu. Iron(II) sulfate makes the solution pale green while reddish Copper deposits!' },
+        { q: 'What happens when Copper reacts with Nitric acid (HNO₃)?', opts: ['No reaction occurs', 'Produces Hydrogen gas (H₂)', 'Produces Nitrogen oxide gas (NO/NO₂) & blue Cu(NO₃)₂', 'Turns into Gold'], ans: 2, exp: 'Nitric acid is an oxidizing acid, so it oxidizes Copper into sky-blue Cu(NO₃)₂ and nitrogen oxides instead of H₂.' },
+        { q: 'What color precipitate forms when Sodium hydroxide (NaOH) is added to Copper(II) sulfate?', opts: ['Deep blue Cu(OH)₂', 'Bright yellow', 'No precipitate', 'Red'], ans: 0, exp: '2NaOH + CuSO₄ → Cu(OH)₂(s)↓ + Na₂SO₄. Copper(II) hydroxide is a classic deep-blue precipitate.' }
+      ],
+      advanced: [
+        { q: 'Why does Lead quickly stop reacting with cold dilute HCl or H₂SO₄?', opts: ['Lead is below Gold', 'An insoluble PbCl₂ or PbSO₄ crust coats the Lead', 'Lead turns into gas', 'Acid evaporates instantly'], ans: 1, exp: 'Lead forms an insoluble protective salt layer (PbCl₂ / PbSO₄) on its surface, blocking further acid contact.' },
+        { q: 'Which balanced equation is correct for Aluminium + dilute Sulfuric acid?', opts: ['Al + H₂SO₄ → AlSO₄ + H₂', '2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂', '2Al + H₂SO₄ → Al₂SO₄ + H₂', 'Al + 3H₂SO₄ → Al(SO₄)₃ + 3H₂'], ans: 1, exp: 'Aluminium has a +3 charge (Al³⁺) and sulfate has -2 (SO₄²⁻), giving Al₂(SO₄)₃ and 3H₂.' },
+        { q: 'What happens when Copper wire sits in clear Silver nitrate (AgNO₃) solution?', opts: ['Solution stays clear', 'Solution turns sky-blue & Silver crystals grow', 'Hydrogen gas bubbles out', 'Yellow precipitate forms'], ans: 1, exp: 'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag. Copper displaces Silver and forms blue Cu²⁺ ions!' }
+      ]
+    };
+
+    let qDiff = 'beginner', qIdx = 0, qScore = 0, qStreak = 0, qDone = false;
+
+    function loadQuiz() {
+      qDone = false;
+      const list = QUIZ[qDiff];
+      const item = list[qIdx % list.length];
+      document.getElementById('quizQuestion').textContent = item.q;
+      const exp = document.getElementById('quizExplain');
+      exp.classList.add('hidden');
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = '';
+      item.opts.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'q-opt';
+        b.textContent = txt;
+        b.onclick = () => {
+          if (qDone) return;
+          qDone = true;
+          const all = box.querySelectorAll('.q-opt');
+          all.forEach(x => x.disabled = true);
+          if (i === item.ans) {
+            b.classList.add('correct');
+            qScore += qDiff === 'beginner' ? 10 : (qDiff === 'intermediate' ? 15 : 20);
+            qStreak += 1;
+          } else {
+            b.classList.add('wrong');
+            all[item.ans].classList.add('correct');
+            qStreak = 0;
+          }
+          document.getElementById('qScore').textContent = qScore;
+          document.getElementById('qStreak').textContent = qStreak;
+          exp.textContent = (i === item.ans ? '✔ Correct! ' : '✖ Not quite. ') + item.exp;
+          exp.classList.remove('hidden');
+        };
+        box.appendChild(b);
+      });
+    }
+
+    document.querySelectorAll('#diffBtns .chip').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#diffBtns .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        qDiff = btn.dataset.diff;
+        qIdx = 0;
+        loadQuiz();
+      };
+    });
+    document.getElementById('btnNextQuiz').onclick = () => { qIdx += 1; loadQuiz(); };
+
+    // Navigation Tabs
+    document.getElementById('tabSim').onclick = () => {
+      document.getElementById('tabSim').classList.add('active');
+      document.getElementById('tabLearn').classList.remove('active');
+      document.getElementById('simView').classList.remove('hidden');
+      document.getElementById('learnView').classList.add('hidden');
+      resizeCanvas();
+      drawScene();
+    };
+    document.getElementById('tabLearn').onclick = () => {
+      document.getElementById('tabLearn').classList.add('active');
+      document.getElementById('tabSim').classList.remove('active');
+      document.getElementById('learnView').classList.remove('hidden');
+      document.getElementById('simView').classList.add('hidden');
+    };
+
+    // Safe Resize Handling
+    window.addEventListener('resize', () => { resizeCanvas(); drawScene(); });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => { resizeCanvas(); drawScene(); }).observe(document.getElementById('canvasBox'));
+    }
+
+    // Boot
+    populateDropdowns();
+    loadQuiz();
+    resizeCanvas();
+    runSelectedPair(true);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
