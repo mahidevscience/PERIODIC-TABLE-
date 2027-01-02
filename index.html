@@ -1737,21 +1737,6 @@
     loading="lazy">
 </iframe>
 </section> 
-<script>
-window.addEventListener('message', function(event) {
-  if (event.origin !== window.location.origin) return;
 
-  const frame = document.getElementById('reactionStudioFrame');
-  if (!frame || event.source !== frame.contentWindow) return;
-
-  if (event.data && event.data.type === 'studio-height') {
-    const height = Number(event.data.height);
-
-    if (Number.isFinite(height) && height > 0) {
-      frame.style.height = height + 'px';
-    }
-  }
-});
-</script>
 </body>
 </html>
