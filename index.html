@@ -2114,10 +2114,25 @@
             if (visualTab === 'photo') img.style.display = 'block';
             cap.innerHTML = `<strong>${photoInfo.title}</strong><span>${photoInfo.attr}</span>`;
           };
-          img.onerror = () => {
-            if (currentZ !== z) return;
-            showNoPhotoFallback(el);
-          };
+          img.onerror = async () => {
+          if (currentZ !== z) return;
+          try {
+            const slug = remotePhotos?.[el.z]?.wikiTitle || el.name;
+            const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`);
+            if (res.ok) {
+              const j = await res.json();
+              const wikiUrl = j.originalimage?.source || j.thumbnail?.source;
+              if (wikiUrl && wikiUrl !== img.src) {
+                photoCache[el.z] = { url: wikiUrl, title: `${el.name} (${el.sym})`, attr: 'Wikipedia / Wikimedia Commons' };
+                img.onerror = () => { if (currentZ === z) showNoPhotoFallback(el); };
+                img.src = wikiUrl;
+                cap.innerHTML = `<strong>${el.name} (${el.sym})</strong><span>Wikipedia / Wikimedia Commons</span>`;
+                return;
+              }
+            }
+          } catch (_) {}
+          showNoPhotoFallback(el);
+        };
           img.src = photoInfo.url;
         } else {
           showNoPhotoFallback(el);
