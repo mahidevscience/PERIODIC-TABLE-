@@ -1,0 +1,3719 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MG Science — Periodic Table &amp; Chemistry Reaction Studio</title>
+  <meta name="description" content="MG Science interactive chemistry platform featuring a complete 118-element Periodic Table with real photos and a live Chemistry Reaction Studio." />
+  <style>
+    :root {
+      --bg: #070c18;
+      --panel: #0f172a;
+      --panel-2: #16223b;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --teal: #2dd4bf;
+
+      /* Periodic Table Family colors */
+      --c-alkali: #ef4444;
+      --c-alkaline: #f97316;
+      --c-transition: #eab308;
+      --c-post: #22c55e;
+      --c-metalloid: #14b8a6;
+      --c-nonmetal: #3b82f6;
+      --c-halogen: #a855f7;
+      --c-noble: #ec4899;
+      --c-lanth: #06b6d4;
+      --c-actin: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #162447 0%, var(--bg) 60%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.48;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================
+       UNIFIED TOP NAVIGATION BAR
+       ========================================================= */
+    .main-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 12, 24, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+
+    .main-topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: #06101f;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.32);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .page-nav {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .page-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .page-nav-btn:hover { color: var(--text); }
+
+    .page-nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* =========================================================
+       PAGE 1: PERIODIC TABLE STYLES
+       ========================================================= */
+    .pt-container {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 18px 20px;
+    }
+
+    .sub-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #080e1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      background: #080e1d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      width: 230px;
+      max-width: 100%;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .select-box {
+      background: #080e1d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .controls { justify-content: flex-start; width: 100%; }
+      .search-box, .select-box { flex: 1; min-width: 160px; }
+    }
+
+    /* Game HUD */
+    .game-hud {
+      display: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .game-hud.active { display: block; }
+
+    .game-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .game-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      color: #06101f;
+      border-color: var(--accent);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      align-items: center;
+    }
+    .stat-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .game-prompt-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 15, 29, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .game-question { font-size: 15px; font-weight: 600; flex: 1; min-width: 240px; }
+    .game-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .game-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .opt-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .opt-btn.correct { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+
+    .game-photo-box {
+      width: 104px;
+      height: 104px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #060b16;
+      display: none;
+      flex-shrink: 0;
+    }
+    .game-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.15s;
+      user-select: none;
+    }
+    .legend-item:hover { border-color: rgba(255,255,255,0.35); }
+    .legend-item.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Periodic Table Grid */
+    .table-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .ptable {
+      display: grid;
+      grid-template-columns: 30px repeat(18, minmax(54px, 1fr));
+      gap: 5px;
+      min-width: 1080px;
+      align-items: stretch;
+    }
+
+    .group-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 3px 0;
+    }
+
+    .period-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .el-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--fam-color, var(--accent));
+      border-radius: 8px;
+      padding: 5px 5px 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 64px;
+      overflow: hidden;
+    }
+
+    .el-card:hover {
+      transform: translateY(-3px) scale(1.06);
+      z-index: 10;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 14px color-mix(in srgb, var(--fam-color, #38bdf8) 45%, transparent);
+      border-color: var(--fam-color, var(--accent));
+    }
+
+    .el-card.dimmed { opacity: 0.22; filter: grayscale(0.6); }
+    .el-card.selected { outline: 2px solid #fff; box-shadow: 0 0 20px rgba(56, 189, 248, 0.6); }
+
+    .el-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .el-nature-tag {
+      font-size: 8px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.07);
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .el-sym {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin: 1px 0;
+    }
+
+    .el-name {
+      font-size: 9.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .el-sub {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .series-placeholder {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .series-placeholder:hover { border-color: var(--accent); color: var(--text); }
+
+    .fblock-spacer { grid-column: 1 / -1; height: 10px; }
+
+    .fblock-label {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Element Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 15, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 1020px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      position: relative;
+    }
+
+    @media (max-width: 860px) {
+      .modal { grid-template-columns: 1fr; }
+    }
+
+    .modal-left {
+      background: #0a1020;
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .modal-left { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .visual-tabs {
+      display: flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .vtab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .vtab-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #172442, #070b15);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .photo-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(7, 11, 21, 0.85);
+    }
+
+    .bohr-canvas { width: 100%; height: 100%; display: none; }
+
+    .photo-caption {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .photo-caption strong { color: var(--text); display: block; margin-bottom: 3px; }
+
+    .mini-tile-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--fam-color, var(--accent));
+    }
+
+    .modal-right {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title-wrap h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sym-badge {
+      font-size: 18px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+    }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .badge.metal { background: rgba(234, 179, 8, 0.16); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+    .badge.metalloid { background: rgba(20, 184, 166, 0.18); border-color: rgba(20, 184, 166, 0.5); color: #5eead4; }
+    .badge.nonmetal { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
+    .badge.yes { color: var(--green); border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.12); }
+    .badge.no  { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); }
+    .badge.gas { color: var(--teal); border-color: rgba(45, 212, 191, 0.45); background: rgba(45, 212, 191, 0.12); }
+
+    .nav-btns { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .prop-grid { grid-template-columns: 1fr; }
+    }
+
+    .prop-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .prop-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .prop-val { font-size: 15px; font-weight: 700; color: #fff; word-break: break-word; }
+    .prop-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .exo { color: #4ade80; }
+    .endo { color: #fb923c; }
+
+    .funfact-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .funfact-box h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .funfact-box p { font-size: 14px; color: #e2e8f0; }
+
+    .shells-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .shell-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    /* =========================================================
+       PAGE 2: REACTION STUDIO STYLES
+       ========================================================= */
+    .rs-container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 18px 20px;
+    }
+
+    .rs-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .rs-subbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .rs-subbar-title span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 6px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: #080e1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .mixer-card { margin-bottom: 14px; }
+
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .mixer-grid { grid-template-columns: 1fr; }
+      .plus-sign { text-align: center; padding: 0 !important; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .lab-select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #ffffff;
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .lab-select:focus { border-color: var(--accent); }
+
+    .plus-sign {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      padding-bottom: 8px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .preset-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-right: 4px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .chip.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .eq-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .eq-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .rxn-title { font-size: 19px; font-weight: 800; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .eq-box {
+      background: rgba(7, 12, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .stage-wrap {
+      background: #080e1d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-txt { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+    .indicator-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+    .indicator-toggle input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer; }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      background: radial-gradient(circle at center, #111c36 0%, #070c18 85%);
+    }
+    @media (max-width: 520px) {
+      .canvas-box { height: 290px; }
+    }
+
+    #simCanvas { width: 100%; height: 100%; display: block; }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
+      background: var(--panel-2);
+      border-top: 1px solid var(--border);
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      border: none;
+    }
+
+    .scrubber-wrap { flex: 1; min-width: 120px; display: flex; align-items: center; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .speed-select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .ph-strip-card {
+      margin-top: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ph-strip-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .ph-strip-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .ph-strip-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .ph-paper-chip {
+      display: inline-block;
+      width: 18px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .ph-scale-wrap { position: relative; padding-top: 4px; }
+
+    .ph-scale-bar {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      height: 14px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .ph-scale-bar span { display: block; height: 100%; }
+
+    .ph-pointer {
+      position: absolute;
+      top: 0;
+      width: 10px;
+      height: 22px;
+      transform: translateX(-50%);
+      border: 2px solid #ffffff;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.45);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
+      transition: left 0.12s linear;
+      pointer-events: none;
+    }
+
+    .ph-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .sensor-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 520px) {
+      .sensor-strip { grid-template-columns: 1fr; }
+    }
+
+    .sensor-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      flex-shrink: 0;
+    }
+
+    .sensor-lbl { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .sensor-val { font-size: 12.5px; font-weight: 700; color: #fff; }
+
+    .right-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .compound-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
+    }
+    .compound-pill:last-child { margin-bottom: 0; }
+    .compound-name { font-size: 13.5px; font-weight: 700; }
+    .compound-state { font-size: 11px; color: var(--muted); }
+    .compound-formula {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .info-block {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+    .info-block:last-child { margin-bottom: 0; }
+    .info-block h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+    .info-block p { font-size: 13.5px; color: #e2e8f0; }
+
+    .safety-box {
+      background: rgba(251, 191, 36, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: #fef3c7;
+    }
+
+    .learn-layout { display: flex; flex-direction: column; gap: 14px; }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .concept-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+    }
+    .concept-card h3 { font-size: 14.5px; color: var(--accent); margin-bottom: 5px; }
+    .concept-card p { font-size: 13px; color: #cbd5e1; }
+
+    .quiz-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .score-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .quiz-q { font-size: 16.5px; font-weight: 700; margin-bottom: 12px; }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+    .q-opt {
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .q-opt.correct { background: rgba(74, 222, 128, 0.2); border-color: var(--green); }
+    .q-opt.wrong   { background: rgba(248, 113, 113, 0.2); border-color: var(--red); }
+
+    .explain-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- UNIFIED MAIN HEADER -->
+  <header class="main-topbar">
+    <div class="main-topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">MG</div>
+        <div>
+          <h1>MG Science</h1>
+          <p>Interactive Periodic Table &amp; Chemistry Reaction Studio</p>
+        </div>
+      </div>
+
+      <nav class="page-nav" aria-label="Main Website Sections">
+        <button class="page-nav-btn active" id="navPeriodicBtn">Periodic Table</button>
+        <button class="page-nav-btn" id="navReactionBtn">Reaction Studio</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       PAGE 1: PERIODIC TABLE (DEFAULT OPEN)
+       ========================================================= -->
+  <section id="pagePeriodic" class="pt-container">
+    <div class="sub-toolbar">
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnExploreMode">Explore Table</button>
+        <button class="mode-btn" id="btnGameMode">Play Game Mode</button>
+      </div>
+
+      <div class="controls">
+        <input class="search-box" id="searchInput" type="text" placeholder="Search name, symbol, #Z, metalloid..." />
+        <select class="select-box" id="trendSelect" title="Heatmap / Display Metric">
+          <option value="family">Color: Chemical Family</option>
+          <option value="nature">Color: Metal / Metalloid / Nonmetal</option>
+          <option value="ie">Heatmap: Ionisation Energy (kJ/mol)</option>
+          <option value="egh">Heatmap: Electron Gain Enthalpy (kJ/mol)</option>
+          <option value="en">Heatmap: Electronegativity (Pauling)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Game HUD -->
+    <section class="game-hud" id="gameHud">
+      <div class="game-top">
+        <div class="game-modes">
+          <button class="pill-btn active" data-gmode="locate">1. Find on Table</button>
+          <button class="pill-btn" data-gmode="quiz">2. Trends &amp; Enthalpy Quiz</button>
+          <button class="pill-btn" data-gmode="photo">3. Photo &amp; Fun Fact Detective</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-chip">Score: <span id="gScore">0</span></div>
+          <div class="stat-chip">Streak: <span id="gStreak">0</span> 🔥</div>
+          <div class="stat-chip">Best: <span id="gBest">0</span> 🏆</div>
+          <button class="pill-btn" id="btnSkipQ">Next Question ↻</button>
+        </div>
+      </div>
+      <div class="game-prompt-area">
+        <div class="game-photo-box" id="gamePhotoBox">
+          <img id="gamePhotoImg" alt="Mystery element" />
+        </div>
+        <div style="flex: 1;">
+          <div class="game-question" id="gameQuestion">Loading challenge...</div>
+          <div class="game-sub" id="gameSub"></div>
+          <div class="game-options" id="gameOptions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Family Legend / Quick Filter -->
+    <div class="legend" id="legendBar"></div>
+
+    <!-- 7x18 Periodic Table Grid -->
+    <div class="table-scroll">
+      <div class="ptable" id="ptableGrid"></div>
+    </div>
+
+    <p class="footer-note">
+      Tip: Click any element to view its real photo beside its properties. Use <strong>←</strong> / <strong>→</strong> arrow keys to step through elements, or switch to <strong>Play Game Mode</strong>!
+    </p>
+  </section>
+
+  <!-- Element Detail Split Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-left">
+        <div class="visual-tabs">
+          <button class="vtab-btn active" id="tabPhoto">Real Photo</button>
+          <button class="vtab-btn" id="tabBohr">Bohr Atom Model</button>
+        </div>
+
+        <div class="photo-frame" id="photoFrame">
+          <img id="elPhoto" alt="Element specimen" />
+          <canvas class="bohr-canvas" id="bohrCanvas" width="360" height="360"></canvas>
+          <div class="photo-loading" id="photoLoading">Loading real element photo...</div>
+        </div>
+
+        <div class="photo-caption" id="photoCaption">
+          <strong>Element Specimen</strong>
+          <span id="photoAttr">Fetching Wikimedia Commons / Images-of-Elements photo...</span>
+        </div>
+
+        <div class="mini-tile-preview" id="miniPreview">
+          <div>
+            <div style="font-size:11px; color:var(--muted);">Atomic Number &amp; Block</div>
+            <div style="font-size:16px; font-weight:800;" id="miniPos">Z = 1 • Period 1, Group 1</div>
+          </div>
+          <div style="font-size:26px; font-weight:900;" id="miniSym">H</div>
+        </div>
+      </div>
+
+      <div class="modal-right">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h2>
+              <span id="mName">Hydrogen</span>
+              <span class="sym-badge" id="mSym">H</span>
+            </h2>
+            <div class="badges-row" id="mBadges"></div>
+          </div>
+          <div class="nav-btns">
+            <button class="icon-btn" id="btnPrevEl" title="Previous Element (←)">←</button>
+            <button class="icon-btn" id="btnNextEl" title="Next Element (→)">→</button>
+            <button class="icon-btn" id="btnCloseModal" title="Close (Esc)">✕</button>
+          </div>
+        </div>
+
+        <div class="prop-grid">
+          <div class="prop-card">
+            <div class="prop-label">Atomic Number (Z)</div>
+            <div class="prop-val" id="mZ">1</div>
+            <div class="prop-sub" id="mGroupPeriod">Period 1 • Group 1 • s-block</div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-label">Atomic Mass</div>
+            <div class="prop-val" id="mMass">1.008 u</div>
+            <div class="prop-sub" id="mState">State at STP: Gas</div>
+          </div>
+
+          <div class="prop-card" style="grid-column: 1 / -1;">
+            <div class="prop-label">Electronic Configuration</div>
+            <div class="prop-val" id="mConfig">1s¹</div>
+            <div class="prop-sub" id="mFullConfig">Full: 1s¹</div>
+            <div class="shells-bar" id="mShells"></div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-label">1st Ionisation Energy (ΔᵢH₁)</div>
+            <div class="prop-val" id="mIE">1312.0 kJ/mol</div>
+            <div class="prop-sub" id="mIEev">13.60 eV • Energy needed to remove 1st e⁻</div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-label">Electron Gain Enthalpy (ΔₑgH)</div>
+            <div class="prop-val" id="mEGH">-72.8 kJ/mol</div>
+            <div class="prop-sub" id="mEGHNote">Exothermic (releases energy on gaining e⁻)</div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-label">Electronegativity &amp; Density</div>
+            <div class="prop-val" id="mEN">2.20 (Pauling)</div>
+            <div class="prop-sub" id="mDensity">Standard state &amp; bonding tendency</div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-label">Melting &amp; Boiling Point</div>
+            <div class="prop-val" id="mThermal">14.0 K / 20.3 K</div>
+            <div class="prop-sub" id="mThermalC">-259.2 °C / -252.9 °C</div>
+          </div>
+        </div>
+
+        <div class="funfact-box">
+          <h3>✨ Fun Facts</h3>
+          <p id="mFunFact"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 2: REACTION STUDIO
+       ========================================================= -->
+  <section id="pageReaction" class="rs-container hidden">
+    <div class="rs-subbar">
+      <div class="rs-subbar-title">
+        Chemistry Reaction Studio
+        <span>Select Any Element / Acid / Base • Live Solution Color &amp; pH Indicator Strip</span>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-btn active" id="tabSim">Reaction Lab</button>
+        <button class="nav-btn" id="tabLearn">Learning Mode</button>
+      </div>
+    </div>
+
+    <!-- SIMULATOR VIEW -->
+    <div id="simView">
+      <div class="card mixer-card">
+        <div class="section-title">1. Mix Any Reactants of Your Choice</div>
+        <div class="mixer-grid">
+          <div>
+            <label class="field-label" for="selA">Reactant A (Element, Base, or Carbonate)</label>
+            <select class="lab-select" id="selA"></select>
+          </div>
+          <div class="plus-sign">+</div>
+          <div>
+            <label class="field-label" for="selB">Reactant B (Acid, Gas, Water, or Salt)</label>
+            <select class="lab-select" id="selB"></select>
+          </div>
+        </div>
+
+        <div class="presets-row">
+          <span class="preset-lbl">Quick Experiments:</span>
+          <button class="chip" data-a="Mg" data-b="O2">Mg + O₂</button>
+          <button class="chip" data-a="Zn" data-b="HCl">Zn + HCl</button>
+          <button class="chip" data-a="CaCO3" data-b="HCl">CaCO₃ + HCl</button>
+          <button class="chip" data-a="NaOH" data-b="HCl">NaOH + HCl</button>
+          <button class="chip" data-a="Fe" data-b="CuSO4">Fe + CuSO₄ (Color!)</button>
+          <button class="chip" data-a="Cu" data-b="AgNO3">Cu + AgNO₃ (Color!)</button>
+          <button class="chip" data-a="Cu" data-b="HCl">Cu + HCl (Exception)</button>
+          <button class="chip" data-a="Cu" data-b="HNO3">Cu + HNO₃ (Oxidizing)</button>
+        </div>
+      </div>
+
+      <div class="eq-banner">
+        <div class="eq-top">
+          <div class="rxn-title" id="rxnTitle">Zinc + Dilute Hydrochloric Acid</div>
+          <div class="badge-row" id="rxnBadges"></div>
+        </div>
+        <div class="eq-box" id="balancedEq">Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g)↑</div>
+      </div>
+
+      <div class="workspace-grid">
+        <div>
+          <div class="stage-wrap">
+            <div class="stage-head">
+              <span class="phase-txt" id="phaseLabel">Stage 1: Reactants Ready</span>
+              <label class="indicator-toggle">
+                <input type="checkbox" id="chkIndicator" checked />
+                <span>Show pH Paper on Stage</span>
+              </label>
+            </div>
+            <div class="canvas-box" id="canvasBox">
+              <canvas id="simCanvas"></canvas>
+            </div>
+            <div class="controls-bar">
+              <button class="ctrl-btn primary" id="btnPlayPause">▶ Play</button>
+              <button class="ctrl-btn" id="btnReplay">↻ Replay</button>
+              <button class="ctrl-btn" id="btnReset">⏮ Reset</button>
+              <div class="scrubber-wrap">
+                <input type="range" id="timeSlider" min="0" max="100" value="0" aria-label="Reaction timeline" />
+              </div>
+              <select class="speed-select" id="speedSelect" aria-label="Playback speed">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dedicated Universal Indicator Strip -->
+          <div class="ph-strip-card">
+            <div class="ph-strip-head">
+              <span class="ph-strip-title">Universal Indicator Strip (Separate from Beaker Solution)</span>
+              <span class="ph-strip-status">
+                <span class="ph-paper-chip" id="phStripChip"></span>
+                <span id="phStripText">pH 1.2 (Acidic)</span>
+              </span>
+            </div>
+            <div class="ph-scale-wrap">
+              <div class="ph-scale-bar" id="phScaleBar"></div>
+              <div class="ph-pointer" id="phPointer" style="left:8%;"></div>
+            </div>
+            <div class="ph-scale-labels">
+              <span>1 Acidic</span>
+              <span>7 Neutral</span>
+              <span>14 Alkaline</span>
+            </div>
+          </div>
+
+          <!-- Live Color & Sensor Strip -->
+          <div class="sensor-strip">
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchColor"></div>
+              <div>
+                <div class="sensor-lbl">Actual Solution</div>
+                <div class="sensor-val" id="valColor">Clear colourless solution</div>
+              </div>
+            </div>
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchPH"></div>
+              <div>
+                <div class="sensor-lbl">pH &amp; Indicator</div>
+                <div class="sensor-val" id="valPH">pH 1.2 (Acidic)</div>
+              </div>
+            </div>
+            <div class="sensor-card">
+              <div class="color-swatch" id="swatchTemp" style="background:#38bdf8;"></div>
+              <div>
+                <div class="sensor-lbl">Energy / Heat</div>
+                <div class="sensor-val" id="valTemp">Exothermic (Warm)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card">
+            <div class="section-title">Reactants (Before)</div>
+            <div id="reactantsList"></div>
+            <div class="section-title" style="margin-top:14px;">Products (After)</div>
+            <div id="productsList"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Chemistry Breakdown</div>
+            <div class="info-block">
+              <h4>Reaction Category</h4>
+              <p id="infoType"></p>
+            </div>
+            <div class="info-block">
+              <h4>Gas Produced</h4>
+              <p id="infoGas"></p>
+            </div>
+            <div class="info-block">
+              <h4>Color &amp; Observable Changes</h4>
+              <p id="infoObs"></p>
+            </div>
+            <div class="info-block">
+              <h4>Why This Happens (Activity Series / Mechanism)</h4>
+              <p id="infoExplain"></p>
+            </div>
+            <div class="safety-box" id="infoSafety"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNING MODE -->
+    <div id="learnView" class="learn-layout hidden">
+      <div class="card">
+        <div class="section-title">Core Chemistry Rules</div>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <h3>1. Activity Series</h3>
+            <p><strong>K &gt; Na &gt; Ca &gt; Mg &gt; Al &gt; Zn &gt; Fe &gt; Pb &gt; [H] &gt; Cu &gt; Ag &gt; Au</strong>. Metals above [H] displace Hydrogen gas (H₂) from dilute HCl or H₂SO₄. Metals below [H] do not.</p>
+          </div>
+          <div class="concept-card">
+            <h3>2. Nitric Acid Exception</h3>
+            <p>Dilute or concentrated <strong>Nitric acid (HNO₃)</strong> is a strong oxidizing agent. With metals like Copper or Zinc, it oxidizes hydrogen into water and releases nitrogen oxide gases (<strong>NO</strong> or brown <strong>NO₂</strong>) instead of H₂!</p>
+          </div>
+          <div class="concept-card">
+            <h3>3. Live Solution Colors</h3>
+            <p><strong>Cu²⁺(aq)</strong> is bright blue, <strong>Fe²⁺(aq)</strong> is pale green, <strong>Cu(OH)₂</strong> is a deep blue precipitate, <strong>CuCO₃</strong> is turquoise, and <strong>AgCl</strong> is a white precipitate!</p>
+          </div>
+          <div class="concept-card">
+            <h3>4. Universal Indicator</h3>
+            <p>Turns <strong>Red/Orange</strong> in acids (pH &lt; 6), <strong>Emerald Green</strong> when neutralized (pH 7), and <strong>Blue/Purple</strong> in alkaline bases (pH &gt; 8)—while colourless solutions themselves remain clear in the beaker.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="quiz-top">
+          <div>
+            <div class="section-title" style="margin-bottom:6px;">Interactive Challenge</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="diffBtns">
+              <button class="chip active" data-diff="beginner">Beginner</button>
+              <button class="chip" data-diff="intermediate">Intermediate</button>
+              <button class="chip" data-diff="advanced">Advanced</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <div class="score-pill">Score: <span id="qScore">0</span></div>
+            <div class="score-pill">Streak: <span id="qStreak">0</span> 🔥</div>
+          </div>
+        </div>
+
+        <div class="quiz-q" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="explain-box hidden" id="quizExplain"></div>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="ctrl-btn primary" id="btnNextQuiz">Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================
+    // MODULE 1: PERIODIC TABLE (ISOLATED SCOPE)
+    // =========================================================
+    const PeriodicTableApp = (() => {
+      const FAMILIES = {
+        alkali:     { label: 'Alkali Metal', color: '#ef4444' },
+        alkaline:   { label: 'Alkaline Earth Metal', color: '#f97316' },
+        transition: { label: 'Transition Metal', color: '#eab308' },
+        post:       { label: 'Post-Transition Metal', color: '#22c55e' },
+        metalloid:  { label: 'Metalloid', color: '#14b8a6' },
+        nonmetal:   { label: 'Reactive Nonmetal', color: '#3b82f6' },
+        halogen:    { label: 'Halogen', color: '#a855f7' },
+        noble:      { label: 'Noble Gas', color: '#ec4899' },
+        lanth:      { label: 'Lanthanide', color: '#06b6d4' },
+        actin:      { label: 'Actinide', color: '#f43f5e' }
+      };
+
+      const RAW_ELEMENTS = [
+        [1,"H","Hydrogen",1.008,1,1,"s","nonmetal","Nonmetal","Gas","1s¹",1312.0,-72.8,2.20,14.0,20.3,"Makes up ~75% of all normal matter in the universe and powers stars via nuclear fusion. Unlike other Group 1 elements, it is a nonmetal!"],
+        [2,"He","Helium",4.0026,1,18,"s","noble","Nonmetal","Gas","1s²",2372.3,48.0,null,0.95,4.22,"First discovered in the Sun's spectrum in 1868 before ever being found on Earth! Has the highest first ionisation energy of any element."],
+        [3,"Li","Lithium",6.94,2,1,"s","alkali","Metal","Solid","[He] 2s¹",520.2,-59.6,0.98,453.7,1603,"The lightest solid element and least dense metal—it floats on water while fizzing vigorously! Powers modern EV and smartphone batteries."],
+        [4,"Be","Beryllium",9.0122,2,2,"s","alkaline","Metal","Solid","[He] 2s²",899.5,50.0,1.57,1560,2742,"Transparent to X-rays, so it is used in X-ray tube windows and the James Webb Space Telescope's gold-coated mirrors!"],
+        [5,"B","Boron",10.81,2,13,"p","metalloid","Metalloid","Solid","[He] 2s² 2p¹",800.6,-26.7,2.04,2349,4200,"Gives green fireworks their vivid color and makes Pyrex borosilicate glassware resistant to thermal shock."],
+        [6,"C","Carbon",12.011,2,14,"p","nonmetal","Nonmetal","Solid","[He] 2s² 2p²",1086.5,-121.8,2.55,3800,4300,"Forms nearly 10 million known compounds! Exists as soft black graphite, ultra-hard transparent diamond, and microscopic graphene sheets."],
+        [7,"N","Nitrogen",14.007,2,15,"p","nonmetal","Nonmetal","Gas","[He] 2s² 2p³",1402.3,7.0,3.04,63.2,77.4,"Makes up 78% of Earth's atmosphere. Its half-filled 2p³ subshell makes its ionisation energy higher than Oxygen's and its electron gain enthalpy slightly positive!"],
+        [8,"O","Oxygen",15.999,2,16,"p","nonmetal","Nonmetal","Gas","[He] 2s² 2p⁴",1313.9,-141.0,3.44,54.4,90.2,"Liquid oxygen is pale blue and strongly paramagnetic—it literally sticks between the poles of a magnet!"],
+        [9,"F","Fluorine",18.998,2,17,"p","halogen","Nonmetal","Gas","[He] 2s² 2p⁵",1681.0,-328.2,3.98,53.5,85.0,"The most electronegative and chemically reactive element on Earth—it can even react with xenon and glass. Essential in small amounts in toothpaste!"],
+        [10,"Ne","Neon",20.180,2,18,"p","noble","Nonmetal","Gas","[He] 2s² 2p⁶",2080.7,116.0,null,24.6,27.1,"Glows with an unmistakable fiery reddish-orange light inside high-voltage neon signs and has no known stable neutral compounds."],
+        [11,"Na","Sodium",22.990,3,1,"s","alkali","Metal","Solid","[Ne] 3s¹",495.8,-52.9,0.93,371.0,1156,"So soft you can slice it with a butter knife, yet it explodes on contact with water and gives streetlamps their bright yellow glow."],
+        [12,"Mg","Magnesium",24.305,3,2,"s","alkaline","Metal","Solid","[Ne] 3s²",737.7,40.0,1.31,923,1363,"Sits right at the center of every chlorophyll molecule, making photosynthesis possible, and burns with a blinding white flame."],
+        [13,"Al","Aluminium",26.982,3,13,"p","post","Metal","Solid","[Ne] 3s² 3p¹",577.5,-41.8,1.61,933.5,2743,"The most abundant metal in Earth's crust! In the 1850s it was rarer and more expensive than gold before electrolysis made it cheap."],
+        [14,"Si","Silicon",28.085,3,14,"p","metalloid","Metalloid","Solid","[Ne] 3s² 3p²",786.5,-134.1,1.90,1687,3538,"The semiconductor backbone of every computer chip, solar panel, and smartphone—and also forms quartz sand and amethyst crystals."],
+        [15,"P","Phosphorus",30.974,3,15,"p","nonmetal","Nonmetal","Solid","[Ne] 3s² 3p³",1011.8,-72.0,2.19,317.3,553.7,"First isolated in 1669 by distilling 5,000 liters of urine! White phosphorus glows in the dark and ignites spontaneously in air."],
+        [16,"S","Sulfur",32.06,3,16,"p","nonmetal","Nonmetal","Solid","[Ne] 3s² 3p⁴",999.6,-200.4,2.58,388.4,717.8,"Pure sulfur is bright lemon yellow and odorless, though its compounds give garlic, skunks, and rotten eggs their famous smells."],
+        [17,"Cl","Chlorine",35.45,3,17,"p","halogen","Nonmetal","Gas","[Ne] 3s² 3p⁵",1251.2,-348.6,3.16,171.6,239.1,"Has the most negative electron gain enthalpy (-348.6 kJ/mol) of any element—even more than Fluorine due to less electron-electron repulsion in its 3p shell!"],
+        [18,"Ar","Argon",39.948,3,18,"p","noble","Nonmetal","Gas","[Ne] 3s² 3p⁶",1520.6,96.0,null,83.8,87.3,"The third most abundant gas in Earth's atmosphere (~0.93%). Named from the Greek 'argos' (lazy) because it refuses to react."],
+        [19,"K","Potassium",39.098,4,1,"s","alkali","Metal","Solid","[Ar] 4s¹",418.8,-48.4,0.82,336.7,1032,"Burns with a lilac-violet flame and bursts into sparks the instant it touches water. Crucial for nerve impulses and banana nutrition!"],
+        [20,"Ca","Calcium",40.078,4,2,"s","alkaline","Metal","Solid","[Ar] 4s²",589.8,-2.4,1.00,1115,1757,"Builds our bones, teeth, seashells, and marble monuments—yet pure metallic calcium is a reactive silvery metal."],
+        [21,"Sc","Scandium",44.956,4,3,"d","transition","Metal","Solid","[Ar] 3d¹ 4s²",633.1,-18.1,1.36,1814,3109,"Predicted by Mendeleev in 1869 as 'eka-boron'. Lightweight scandium-aluminium alloys are prized in aerospace and pro baseball bats."],
+        [22,"Ti","Titanium",47.867,4,4,"d","transition","Metal","Solid","[Ar] 3d² 4s²",658.8,-7.6,1.54,1941,3560,"As strong as steel yet 45% lighter, completely biocompatible for surgical implants, and its oxide TiO₂ makes white paint brilliant."],
+        [23,"V","Vanadium",50.942,4,5,"d","transition","Metal","Solid","[Ar] 3d³ 4s²",650.9,-50.9,1.63,2183,3680,"Named after Vanadis, the Norse goddess of beauty, because its compounds display stunning rainbow colors (+5 yellow, +4 blue, +3 green, +2 violet)!"],
+        [24,"Cr","Chromium",51.996,4,6,"d","transition","Metal","Solid","[Ar] 3d⁵ 4s¹",652.9,-65.2,1.66,2180,2944,"Notable Aufbau exception ([Ar] 3d⁵ 4s¹) for half-filled stability. Trace chromium turns corundum red to create rubies and makes stainless steel rust-proof!"],
+        [25,"Mn","Manganese",54.938,4,7,"d","transition","Metal","Solid","[Ar] 3d⁵ 4s²",717.3,50.0,1.55,1519,2334,"Essential for photosynthesis (splitting water in plants) and toughening steel used in railway tracks and bank vaults."],
+        [26,"Fe","Iron",55.845,4,8,"d","transition","Metal","Solid","[Ar] 3d⁶ 4s²",762.5,-15.7,1.83,1811,3134,"Forms Earth's molten core, carries oxygen in our blood's hemoglobin, and sits at the peak of nuclear stability inside dying stars."],
+        [27,"Co","Cobalt",58.933,4,9,"d","transition","Metal","Solid","[Ar] 3d⁷ 4s²",760.4,-63.9,1.88,1768,3200,"Named after 'kobold' (goblin) by medieval miners. Produces deep cobalt-blue glass and stabilizes lithium-ion battery cathodes."],
+        [28,"Ni","Nickel",58.693,4,10,"d","transition","Metal","Solid","[Ar] 3d⁸ 4s²",737.1,-111.7,1.91,1728,3003,"One of only four elements ferromagnetic at room temperature. Used in coins, superalloys, and hydrogenation catalysts."],
+        [29,"Cu","Copper",63.546,4,11,"d","transition","Metal","Solid","[Ar] 3d¹⁰ 4s¹",745.5,-119.2,1.90,1357.8,2835,"Famous electron configuration exception ([Ar] 3d¹⁰ 4s¹). Naturally reddish-gold, it oxidized to give the Statue of Liberty its green patina."],
+        [30,"Zn","Zinc",65.38,4,12,"d","transition","Metal","Solid","[Ar] 3d¹⁰ 4s²",906.4,60.0,1.65,692.7,1180,"Galvanizes steel against rust, forms brass when alloyed with copper, and supports over 300 vital enzymes in the human body."],
+        [31,"Ga","Gallium",69.723,4,13,"p","post","Metal","Solid","[Ar] 3d¹⁰ 4s² 4p¹",578.8,-28.9,1.81,302.9,2673,"Melts right in the palm of your hand at 29.8 °C! Used in blue LEDs, fast 5G semiconductors, and disappearing spoon pranks."],
+        [32,"Ge","Germanium",72.630,4,14,"p","metalloid","Metalloid","Solid","[Ar] 3d¹⁰ 4s² 4p²",762.0,-118.9,2.01,1211.4,3106,"Used to build the very first transistor in 1947! Today it powers fiber-optic cables and infrared night-vision optics."],
+        [33,"As","Arsenic",74.922,4,15,"p","metalloid","Metalloid","Solid","[Ar] 3d¹⁰ 4s² 4p³",947.0,-77.6,2.18,1090,887,"Infamous in mystery novels, yet in tiny doses gallium arsenide (GaAs) makes ultra-fast solar cells and laser diodes."],
+        [34,"Se","Selenium",78.971,4,16,"p","nonmetal","Nonmetal","Solid","[Ar] 3d¹⁰ 4s² 4p⁴",941.0,-195.0,2.55,494,958,"Named after Selene (the Moon). Its electrical conductivity jumps dramatically when light hits it, making early photocopiers work."],
+        [35,"Br","Bromine",79.904,4,17,"p","halogen","Nonmetal","Liquid","[Ar] 3d¹⁰ 4s² 4p⁵",1139.9,-324.5,2.96,265.8,332.0,"The only nonmetallic element that is a liquid at room temperature—a dark reddish-brown fuming liquid with a sharp smell ('bromos' = stench)."],
+        [36,"Kr","Krypton",83.798,4,18,"p","noble","Nonmetal","Gas","[Ar] 3d¹⁰ 4s² 4p⁶",1350.8,96.0,3.00,115.8,119.9,"Its orange-red spectral emission line once defined the official length of the meter (1960–1983). Glows bright white in high-speed flashbulbs."],
+        [37,"Rb","Rubidium",85.468,5,1,"s","alkali","Metal","Solid","[Kr] 5s¹",403.0,-46.9,0.82,312.5,961,"Melts on a hot summer day (39.3 °C), ignites spontaneously in air, and keeps GPS atomic clocks accurate to nanoseconds."],
+        [38,"Sr","Strontium",87.62,5,2,"s","alkaline","Metal","Solid","[Kr] 5s²",549.5,-5.0,0.95,1050,1650,"Named after the Scottish village Strontian. Strontium salts produce the brilliant crimson-red color in fireworks and road flares."],
+        [39,"Y","Yttrium",88.906,5,3,"d","transition","Metal","Solid","[Kr] 4d¹ 5s²",600.0,-29.6,1.22,1799,3203,"One of four elements named after the tiny Swedish town of Ytterby! Powers YAG surgical lasers and red TV phosphors."],
+        [40,"Zr","Zirconium",91.224,5,4,"d","transition","Metal","Solid","[Kr] 4d² 5s²",640.1,-41.8,1.33,2128,4650,"Cubic zirconia mimics diamonds, while zirconium metal barely absorbs neutrons, making it ideal for nuclear reactor fuel rods."],
+        [41,"Nb","Niobium",92.906,5,5,"d","transition","Metal","Solid","[Kr] 4d⁴ 5s¹",652.1,-88.5,1.60,2750,5017,"Used in superconducting magnets for MRI machines and the Large Hadron Collider, and creates iridescent anodized jewelry."],
+        [42,"Mo","Molybdenum",95.95,5,6,"d","transition","Metal","Solid","[Kr] 4d⁵ 5s¹",684.3,-72.1,2.16,2896,4912,"Nitrogen-fixing bacteria cannot turn air into plant fertilizer without a molybdenum atom at the heart of their nitrogenase enzyme."],
+        [43,"Tc","Technetium",98,5,7,"d","transition","Metal","Solid","[Kr] 4d⁵ 5s²",702.0,-53.0,1.90,2430,4538,"The lightest element with zero stable isotopes! First artificially created in 1937—hence 'technetos' (artificial). Used in millions of medical scans."],
+        [44,"Ru","Ruthenium",101.07,5,8,"d","transition","Metal","Solid","[Kr] 4d⁷ 5s¹",710.2,-101.0,2.20,2607,4423,"Strengthens platinum jewelry, coats fountain-pen nibs for smooth writing, and drives Nobel-prize-winning organic chemistry catalysts."],
+        [45,"Rh","Rhodium",102.91,5,9,"d","transition","Metal","Solid","[Kr] 4d⁸ 5s¹",719.7,-110.3,2.28,2237,3968,"Often the most expensive precious metal in the world! Ultra-reflective and corrosion-proof, plated over white gold and used in catalytic converters."],
+        [46,"Pd","Palladium",106.42,5,10,"d","transition","Metal","Solid","[Kr] 4d¹⁰",804.4,-54.2,2.20,1828.1,3236,"Unique 5s⁰ configuration ([Kr] 4d¹⁰)! Can absorb up to 900 times its own volume of hydrogen gas like a metallic sponge."],
+        [47,"Ag","Silver",107.87,5,11,"d","transition","Metal","Solid","[Kr] 4d¹⁰ 5s¹",731.0,-125.9,1.93,1234.9,2435,"Holds the record for highest electrical conductivity, highest thermal conductivity, and highest optical reflectivity of any element!"],
+        [48,"Cd","Cadmium",112.41,5,12,"d","transition","Metal","Solid","[Kr] 4d¹⁰ 5s²",867.8,70.0,1.69,594.2,1040,"Used in rechargeable NiCd batteries and vibrant cadmium-yellow/red artist pigments (like those used by Van Gogh and Monet)."],
+        [49,"In","Indium",114.82,5,13,"p","post","Metal","Solid","[Kr] 4d¹⁰ 5s² 5p¹",558.3,-28.9,1.78,429.8,2345,"Makes a eerie high-pitched 'tin cry' crackling sound when bent! Indium tin oxide (ITO) is the transparent conductor inside touchscreens."],
+        [50,"Sn","Tin",118.71,5,14,"p","post","Metal","Solid","[Kr] 4d¹⁰ 5s² 5p²",708.6,-107.3,1.96,505.1,2875,"Below 13 °C, shiny tin slowly crumbles into grey powder—a phenomenon called 'tin pest' that ruined tin organ pipes in cold European winters."],
+        [51,"Sb","Antimony",121.76,5,15,"p","metalloid","Metalloid","Solid","[Kr] 4d¹⁰ 5s² 5p³",834.0,-101.1,2.05,903.8,1908,"Its sulfide mineral (stibnite) was used as black eyeliner (kohl) by Ancient Egyptians! Expands slightly when freezing, ideal for metal type."],
+        [52,"Te","Tellurium",127.60,5,16,"p","metalloid","Metalloid","Solid","[Kr] 4d¹⁰ 5s² 5p⁴",869.3,-190.2,2.10,722.7,1261,"Rarer in Earth's crust than platinum, yet common in space! Gives solar panels high efficiency and gives anyone who inhales it fierce garlic breath."],
+        [53,"I","Iodine",126.90,5,17,"p","halogen","Nonmetal","Solid","[Kr] 4d¹⁰ 5s² 5p⁵",1008.4,-295.2,2.66,386.9,457.4,"Sublimes straight from metallic-grey crystals into gorgeous deep violet vapor. Essential for thyroid hormones and added to table salt."],
+        [54,"Xe","Xenon",131.29,5,18,"p","noble","Nonmetal","Gas","[Kr] 4d¹⁰ 5s² 5p⁶",1170.4,77.0,2.60,161.4,165.0,"The first noble gas ever forced to form compounds (XePtF₆ in 1962)! Also fuels ion thrusters on deep-space probes."],
+        [55,"Cs","Cesium",132.91,6,1,"s","alkali","Metal","Solid","[Xe] 6s¹",375.7,-45.5,0.79,301.7,944,"Pale gold metal that melts at 28.5 °C and has the lowest first ionisation energy of any stable element. Defines the exact length of 1 second!"],
+        [56,"Ba","Barium",137.33,6,2,"s","alkaline","Metal","Solid","[Xe] 6s²",502.9,-14.0,0.89,1000,2118,"Absorbs X-rays strongly so 'barium meals' let doctors image the digestive tract, while barium salts light up fireworks emerald green."],
+        [57,"La","Lanthanum",138.91,6,3,"f","lanth","Metal","Solid","[Xe] 5d¹ 6s²",538.1,-53.8,1.10,1193,3737,"Name means 'to lie hidden'. Makes high-refractive-index camera lenses and nickel-metal-hydride hybrid car batteries."],
+        [58,"Ce","Cerium",140.12,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹ 5d¹ 6s²",534.4,-55.0,1.12,1068,3716,"The most abundant rare-earth element! Strikes hot sparks easily when scratched, which is why ferrocerium is used in cigarette lighters."],
+        [59,"Pr","Praseodymium",140.91,6,3,"f","lanth","Metal","Solid","[Xe] 4f³ 6s²",527.0,-93.0,1.13,1208,3403,"Creates yellow-green glass welder's goggles that filter out blinding sodium glare and alloys with neodymium for super-magnets."],
+        [60,"Nd","Neodymium",144.24,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁴ 6s²",533.1,-184.9,1.14,1297,3347,"Combines with iron and boron (Nd₂Fe₁₄B) to form the strongest permanent magnets in existence—inside headphones, EVs, and wind turbines."],
+        [61,"Pm","Promethium",145,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁵ 6s²",540.0,-12.5,1.13,1315,3273,"The only radioactive lanthanide! Named after Prometheus who stole fire; powers miniature nuclear batteries in spacecraft and pacemakers."],
+        [62,"Sm","Samarium",150.36,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁶ 6s²",544.5,-15.6,1.17,1345,2173,"Samarium-cobalt magnets keep working even at scorching 300 °C temperatures where neodymium magnets would lose their magnetism."],
+        [63,"Eu","Europium",151.96,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁷ 6s²",547.1,-11.2,1.20,1099,1802,"Glows bright red or blue under UV light, making it the secret anti-counterfeiting fluorescent ink inside Euro banknotes!"],
+        [64,"Gd","Gadolinium",157.25,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁷ 5d¹ 6s²",593.4,-13.2,1.20,1585,3546,"Has 7 unpaired 4f electrons, making it strongly magnetic and the top contrast agent injected for sharp MRI hospital scans."],
+        [65,"Tb","Terbium",158.93,6,3,"f","lanth","Metal","Solid","[Xe] 4f⁹ 6s²",565.8,-112.4,1.20,1629,3396,"Glows vibrant emerald green under UV light (used in screens and currency security) and changes shape in magnetic fields (Terfenol-D)."],
+        [66,"Dy","Dysprosium",162.50,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹⁰ 6s²",573.0,-34.0,1.22,1680,2840,"Name means 'hard to get'. Added to EV motor magnets so they survive intense heat without demagnetizing."],
+        [67,"Ho","Holmium",164.93,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹¹ 6s²",581.0,-32.6,1.23,1734,2873,"Possesses the highest magnetic moment of any naturally occurring element, concentrating magnetic fields like nothing else."],
+        [68,"Er","Erbium",167.26,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹² 6s²",589.3,-30.1,1.24,1802,3141,"Gives pink tinted sunglasses and glass their soft rose hue, and amplifies internet light signals across undersea fiber-optic cables!"],
+        [69,"Tm","Thulium",168.93,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹³ 6s²",596.7,-99.0,1.25,1818,2223,"The rarest non-radioactive lanthanide, yet used in portable X-ray machines and high-precision medical lasers."],
+        [70,"Yb","Ytterbium",173.05,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹⁴ 6s²",603.4,2.0,1.10,1097,1469,"Yb optical lattice clocks are so unimaginably accurate they wouldn't lose a single second in the entire 13.8-billion-year age of the universe!"],
+        [71,"Lu","Lutetium",174.97,6,3,"f","lanth","Metal","Solid","[Xe] 4f¹⁴ 5d¹ 6s²",523.5,-33.4,1.27,1925,3675,"The heaviest and hardest lanthanide; powers PET medical imaging detectors and petroleum cracking catalysts."],
+        [72,"Hf","Hafnium",178.49,6,4,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d² 6s²",658.5,17.0,1.30,2506,4876,"Chemically almost identical to zirconium, yet it eagerly absorbs neutrons—used in nuclear submarine control rods and Intel CPU gate insulators."],
+        [73,"Ta","Tantalum",180.95,6,5,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d³ 6s²",761.0,-31.7,1.50,3290,5731,"Almost completely immune to strong acids below 150 °C and completely ignored by the human immune system, making ideal surgical plates."],
+        [74,"W","Tungsten",183.84,6,6,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d⁴ 6s²",770.0,-78.8,2.36,3695,6203,"Symbol 'W' comes from Wolfram! Holds the highest melting point of any pure metal (3,422 °C), famous for incandescent light bulb filaments."],
+        [75,"Re","Rhenium",186.21,6,7,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d⁵ 6s²",760.0,-14.5,1.90,3459,5869,"One of the rarest elements in Earth's crust; keeps jet engine turbine blades from creeping or melting under extreme supersonic heat."],
+        [76,"Os","Osmium",190.23,6,8,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d⁶ 6s²",840.0,-104.0,2.20,3306,5285,"The densest naturally occurring element on Earth (22.59 g/cm³)—a single brick-sized block weighs over 25 kg!"],
+        [77,"Ir","Iridium",192.22,6,9,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d⁷ 6s²",880.0,-150.9,2.20,2719,4403,"Ultra-rare on Earth's surface except in a thin 66-million-year-old clay layer worldwide—the smoking gun proving an asteroid wiped out the dinosaurs!"],
+        [78,"Pt","Platinum",195.08,6,10,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d⁹ 6s¹",870.0,-205.0,2.28,2041.4,4098,"Spanish explorers called it 'platina' (little silver) and threw it away! Today it's prized for jewelry, chemotherapy drugs, and hydrogen fuel cells."],
+        [79,"Au","Gold",196.97,6,11,"d","transition","Metal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s¹",890.1,-222.7,2.54,1337.3,3243,"Relativistic quantum effects shrink its 6s orbital, making gold absorb blue light and appear yellow—plus giving it an unusually strong electron affinity!"],
+        [80,"Hg","Mercury",200.59,6,12,"d","transition","Metal","Liquid","[Xe] 4f¹⁴ 5d¹⁰ 6s²",1007.1,50.0,2.00,234.3,629.9,"The only metal that is liquid at room temperature! So dense that a solid iron cannonball literally floats on a pool of liquid mercury."],
+        [81,"Tl","Thallium",204.38,6,13,"p","post","Metal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹",589.4,-30.9,1.62,577,1746,"Named 'thallos' (green shoot) for its vivid green spectral line. Soft and toxic, once nicknamed 'inheritance powder', now used in cardiac stress scans."],
+        [82,"Pb","Lead",207.2,6,14,"p","post","Metal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²",715.6,-35.1,2.33,600.6,2022,"Symbol 'Pb' comes from Latin 'plumbum'—which is also where the word 'plumbing' comes from! Dense enough to block X-rays and gamma radiation."],
+        [83,"Bi","Bismuth",208.98,6,15,"p","post","Metal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³",703.0,-90.9,2.02,544.7,1837,"Forms stunning rainbow-colored hopper crystals and is the active pink ingredient in Pepto-Bismol! Technically radioactive with a half-life a billion times the universe's age."],
+        [84,"Po","Polonium",209,6,16,"p","post","Metal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴",812.1,-136.0,2.00,527,1235,"Discovered by Marie and Pierre Curie in 1898 and named after Marie's homeland, Poland. Generates so much alpha-decay heat that a half-gram capsule reaches 500 °C."],
+        [85,"At","Astatine",210,6,17,"p","halogen","Nonmetal","Solid","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵",899.0,-233.1,2.20,575,610,"The rarest naturally occurring element in Earth's crust—less than 30 grams exist in the entire planet at any instant!"],
+        [86,"Rn","Radon",222,6,18,"p","noble","Nonmetal","Gas","[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶",1037.0,68.0,2.20,202,211.5,"A heavy radioactive noble gas that seeps naturally out of granite soil into basements—tested worldwide for indoor air safety."],
+        [87,"Fr","Francium",223,7,1,"s","alkali","Metal","Solid","[Rn] 7s¹",380.0,-44.0,0.70,300,950,"Named after France. So fiercely radioactive (22-minute half-life) that a visible lump of francium would vaporize instantly from its own heat!"],
+        [88,"Ra","Radium",226,7,2,"s","alkaline","Metal","Solid","[Rn] 7s²",509.3,10.0,0.89,973,2010,"Isolated by the Curies from tons of pitchblende ore; once painted onto glow-in-the-dark watch dials before its radiation hazard was understood."],
+        [89,"Ac","Actinium",227,7,3,"f","actin","Metal","Solid","[Rn] 6d¹ 7s²",499.0,-34.0,1.10,1323,3471,"Glows with an eerie pale blue light in the dark because its intense radioactivity ionizes the surrounding air!"],
+        [90,"Th","Thorium",232.04,7,3,"f","actin","Metal","Solid","[Rn] 6d² 7s²",587.0,-112.7,1.30,2115,5061,"Named after Thor, the Norse god of thunder. Three times more abundant than uranium and investigated for safer next-generation nuclear reactors."],
+        [91,"Pa","Protactinium",231.04,7,3,"f","actin","Metal","Solid","[Rn] 5f² 6d¹ 7s²",568.0,-53.0,1.50,1841,4300,"Extremely scarce, toxic, and radioactive; serves as a radioactive tracer used by oceanographers to reconstruct ancient ocean currents."],
+        [92,"U","Uranium",238.03,7,3,"f","actin","Metal","Solid","[Rn] 5f³ 6d¹ 7s²",597.6,-50.9,1.38,1405.3,4404,"Named after planet Uranus. Uranium-235 powers nuclear power plants, while depleted uranium is so dense it serves as aircraft counterweights."],
+        [93,"Np","Neptunium",237,7,3,"f","actin","Metal","Solid","[Rn] 5f⁴ 6d¹ 7s²",604.5,-46.0,1.36,917,4273,"Named after Neptune—the first synthetic transuranium element ever produced (1940), though tiny traces exist naturally in uranium ores."],
+        [94,"Pu","Plutonium",244,7,3,"f","actin","Metal","Solid","[Rn] 5f⁶ 7s²",584.7,null,1.28,912.5,3505,"Warm to the touch from alpha decay! Plutonium-238 batteries have powered Voyager 1 & 2, Curiosity, and Perseverance on Mars for decades."],
+        [95,"Am","Americium",243,7,3,"f","actin","Metal","Solid","[Rn] 5f⁷ 7s²",578.0,-10.0,1.30,1449,2880,"Almost certainly sitting in your home right now—a microscopic speck of Americium-241 inside ionization smoke detectors saves thousands of lives!"],
+        [96,"Cm","Curium",247,7,3,"f","actin","Metal","Solid","[Rn] 5f⁷ 6d¹ 7s²",581.0,-27.0,1.30,1613,3383,"Named after Marie and Pierre Curie. Used in the Mars rover Alpha Particle X-Ray Spectrometer to analyze Martian rocks."],
+        [97,"Bk","Berkelium",247,7,3,"f","actin","Metal","Solid","[Rn] 5f⁹ 7s²",601.0,null,1.30,1259,2900,"Created in Berkeley, California in 1949; a tiny 22-milligram batch of berkelium took two years to make in order to synthesize Tennessine (117)."],
+        [98,"Cf","Californium",251,7,3,"f","actin","Metal","Solid","[Rn] 5f¹⁰ 7s²",608.0,null,1.30,1173,1743,"A single microgram of Californium-252 emits 170 million neutrons every minute—used to start nuclear reactors and scan airline luggage for explosives."],
+        [99,"Es","Einsteinium",252,7,3,"f","actin","Metal","Solid","[Rn] 5f¹¹ 7s²",619.0,null,1.30,1133,1269,"First discovered unexpectedly in 1952 in the radioactive debris of the first hydrogen bomb test in the Pacific, and named after Albert Einstein."],
+        [100,"Fm","Fermium",257,7,3,"f","actin","Metal","Solid","[Rn] 5f¹² 7s²",627.0,null,1.30,1800,null,"Named after Enrico Fermi. Never produced in macroscopic weighable quantities—it exists only atom by atom in labs and nuclear tests."],
+        [101,"Md","Mendelevium",258,7,3,"f","actin","Metal","Solid","[Rn] 5f¹³ 7s²",635.0,-93.9,1.30,1100,null,"Named in honor of Dmitri Mendeleev, creator of the Periodic Table! First made one atom at a time in 1955."],
+        [102,"No","Nobelium",259,7,3,"f","actin","Metal","Solid","[Rn] 5f¹⁴ 7s²",642.0,223.2,1.30,1100,null,"Named after Alfred Nobel. Surprisingly prefers a +2 oxidation state in water rather than +3 like most other actinides."],
+        [103,"Lr","Lawrencium",266,7,3,"f","actin","Metal","Solid","[Rn] 5f¹⁴ 7s² 7p¹",470.0,null,1.30,1900,null,"Named after Ernest Lawrence, inventor of the cyclotron. Relativistic effects shift its last electron into 7p¹ instead of 6d¹!"],
+        [104,"Rf","Rutherfordium",267,7,4,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d² 7s²",580.0,null,null,2400,5800,"First transactinide superheavy element, named after Ernest Rutherford, pioneer of the nuclear atom."],
+        [105,"Db","Dubnium",268,7,5,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d³ 7s²",665.0,null,null,null,null,"Named after the Russian nuclear research town of Dubna. Its most stable isotope decays with a half-life of about 28 hours."],
+        [106,"Sg","Seaborgium",269,7,6,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁴ 7s²",757.0,null,null,null,null,"Named after Glenn T. Seaborg while he was still alive—he joked it was the greatest honor ever, even better than winning the Nobel Prize!"],
+        [107,"Bh","Bohrium",270,7,7,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁵ 7s²",740.0,null,null,null,null,"Named after Niels Bohr, father of the quantized atomic shell model. Behaves chemically like a heavier version of rhenium."],
+        [108,"Hs","Hassium",269,7,8,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁶ 7s²",730.0,null,null,null,null,"Named after Hesse, Germany. Chemists actually managed to synthesize volatile hassium tetroxide (HsO₄) molecules despite its 10-second half-life!"],
+        [109,"Mt","Meitnerium",278,7,9,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁷ 7s²",800.0,null,null,null,null,"Honors Lise Meitner, the brilliant physicist who co-discovered and explained nuclear fission."],
+        [110,"Ds","Darmstadtium",281,7,10,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁸ 7s²",960.0,null,null,null,null,"Created at GSI in Darmstadt, Germany, by smashing nickel-62 ions into lead-208 targets."],
+        [111,"Rg","Roentgenium",282,7,11,"d","transition","Metal","Solid","[Rn] 5f¹⁴ 6d⁹ 7s²",1020.0,-151.0,null,null,null,"Named after Wilhelm Röntgen, discoverer of X-rays. Relativistic calculations suggest pure roentgenium would look silvery rather than golden."],
+        [112,"Cn","Copernicium",285,7,12,"d","transition","Metal","Liquid","[Rn] 5f¹⁴ 6d¹⁰ 7s²",1155.0,null,null,283,340,"Named after astronomer Nicolaus Copernicus. Predicted to be extremely volatile—possibly even a gas or low-boiling liquid like mercury!"],
+        [113,"Nh","Nihonium",286,7,13,"p","post","Metal","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹",705.0,-66.6,null,700,1400,"First element ever discovered in Asia (at RIKEN in Japan)—'Nihon' is one of the Japanese names for Japan!"],
+        [114,"Fl","Flerovium",289,7,14,"p","post","Metal","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²",823.9,null,null,200,380,"Named after Georgy Flyorov's lab. Relativistic spin-orbit effects may make flerovium unusually unreactive, almost like a noble gas!"],
+        [115,"Mc","Moscovium",290,7,15,"p","post","Metal","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³",538.0,null,null,700,1400,"Named after the Moscow region. Lasts less than a second before decaying down into nihonium."],
+        [116,"Lv","Livermorium",293,7,16,"p","post","Metal","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴",724.0,-74.9,null,700,1100,"Honors Lawrence Livermore National Laboratory in California, which helped discover multiple superheavy elements."],
+        [117,"Ts","Tennessine",294,7,17,"p","halogen","Metalloid","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵",743.0,-165.9,null,700,883,"Named after Tennessee (home of Oak Ridge National Lab). Even though it sits in the Halogen column, relativistic effects likely make it a metalloid or metal!"],
+        [118,"Og","Oganesson",294,7,18,"p","noble","Nonmetal","Solid","[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶",860.0,null,null,325,450,"Named after nuclear physicist Yuri Oganessian (still alive when named!). Sits in the Noble Gas column yet is predicted to be a reactive semiconductor solid!"]
+      ];
+
+      const ELEMENTS = RAW_ELEMENTS.map(r => ({
+        z: r[0], sym: r[1], name: r[2], mass: r[3], period: r[4], group: r[5],
+        block: r[6], fam: r[7], nature: r[8], state: r[9], config: r[10],
+        ie: r[11], egh: r[12], en: r[13], meltK: r[14], boilK: r[15], fact: r[16]
+      }));
+
+      const EL_BY_Z = Object.fromEntries(ELEMENTS.map(e => [e.z, e]));
+
+      const NOBLE_PREFIX = {
+        '[He]': { '1s': 2 },
+        '[Ne]': { '1s': 2, '2s': 2, '2p': 6 },
+        '[Ar]': { '1s': 2, '2s': 2, '2p': 6, '3s': 2, '3p': 6 },
+        '[Kr]': { '1s': 2, '2s': 2, '2p': 6, '3s': 2, '3p': 6, '3d': 10, '4s': 2, '4p': 6 },
+        '[Xe]': { '1s': 2, '2s': 2, '2p': 6, '3s': 2, '3p': 6, '3d': 10, '4s': 2, '4p': 6, '4d': 10, '5s': 2, '5p': 6 },
+        '[Rn]': { '1s': 2, '2s': 2, '2p': 6, '3s': 2, '3p': 6, '3d': 10, '4s': 2, '4p': 6, '4d': 10, '4f': 14, '5s': 2, '5p': 6, '5d': 10, '6s': 2, '6p': 6 }
+      };
+      const SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9' };
+      const TO_SUP = n => String(n).split('').map(c => Object.keys(SUP_MAP).find(k => SUP_MAP[k] === c) || c).join('');
+
+      function parseConfigDetails(cfg) {
+        const tokens = cfg.split(' ');
+        const map = {};
+        for (const tok of tokens) {
+          if (NOBLE_PREFIX[tok]) {
+            Object.assign(map, NOBLE_PREFIX[tok]);
+          } else {
+            const m = tok.match(/^([1-7][spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/);
+            if (m) {
+              const cnt = parseInt(m[2].split('').map(c => SUP_MAP[c]).join(''), 10);
+              map[m[1]] = cnt;
+            }
+          }
+        }
+        const order = ['1s','2s','2p','3s','3p','3d','4s','4p','4d','4f','5s','5p','5d','5f','6s','6p','6d','7s','7p'];
+        const fullParts = [];
+        const shells = [0,0,0,0,0,0,0];
+        for (const orb of order) {
+          if (map[orb]) {
+            fullParts.push(orb + TO_SUP(map[orb]));
+            shells[parseInt(orb[0], 10) - 1] += map[orb];
+          }
+        }
+        while (shells.length && shells[shells.length - 1] === 0) shells.pop();
+        return { full: fullParts.join(' '), shells };
+      }
+
+      let activeFamilyFilter = null;
+      let currentTrend = 'family';
+      let currentMode = 'explore';
+      let currentZ = 1;
+      let remotePhotos = null;
+      let photoCache = {};
+      let visualTab = 'photo';
+      let bohrAnimId = null;
+
+      let gameType = 'locate';
+      let gScore = 0;
+      let gStreak = 0;
+      let gBest = parseInt(localStorage.getItem('pt_fame_best') || '0', 10);
+      let currentQuestion = null;
+
+      const gridEl = document.getElementById('ptableGrid');
+      const legendEl = document.getElementById('legendBar');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+
+      async function loadRemotePhotos() {
+        try {
+          const res = await fetch('https://raw.githubusercontent.com/Bowserinator/Periodic-Table-JSON/master/PeriodicTableJSON.json');
+          if (!res.ok) return;
+          const data = await res.json();
+          remotePhotos = {};
+          for (const item of data.elements) {
+            remotePhotos[item.number] = {
+              url: item.image?.url || null,
+              title: item.image?.title || `${item.name} sample`,
+              attr: item.image?.attribution || 'Wikimedia Commons / Images of Elements',
+              wikiTitle: item.source ? item.source.split('/wiki/')[1] : item.name
+            };
+          }
+        } catch (e) {
+          console.warn('Could not load PeriodicTableJSON, will use Wikipedia fallback.');
+        }
+      }
+      loadRemotePhotos();
+
+      async function resolveElementPhoto(el) {
+        if (photoCache[el.z]) return photoCache[el.z];
+        if (remotePhotos && remotePhotos[el.z] && remotePhotos[el.z].url) {
+          const info = {
+            url: remotePhotos[el.z].url,
+            title: remotePhotos[el.z].title,
+            attr: remotePhotos[el.z].attr
+          };
+          photoCache[el.z] = info;
+          return info;
+        }
+        try {
+          const slug = (remotePhotos?.[el.z]?.wikiTitle) || el.name;
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`);
+          if (res.ok) {
+            const j = await res.json();
+            const imgUrl = j.originalimage?.source || j.thumbnail?.source;
+            if (imgUrl) {
+              const info = {
+                url: imgUrl,
+                title: `${el.name} (${el.sym})`,
+                attr: 'Wikipedia / Wikimedia Commons'
+              };
+              photoCache[el.z] = info;
+              return info;
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function renderLegend() {
+        legendEl.innerHTML = '';
+        const allBtn = document.createElement('div');
+        allBtn.className = 'legend-item' + (activeFamilyFilter === null ? ' active' : '');
+        allBtn.innerHTML = `<span class="dot" style="background:var(--accent)"></span> All (118)`;
+        allBtn.onclick = () => { activeFamilyFilter = null; renderLegend(); applyFilters(); };
+        legendEl.appendChild(allBtn);
+
+        for (const [key, fam] of Object.entries(FAMILIES)) {
+          const item = document.createElement('div');
+          item.className = 'legend-item' + (activeFamilyFilter === key ? ' active' : '');
+          item.innerHTML = `<span class="dot" style="background:${fam.color}"></span> ${fam.label}`;
+          item.onclick = () => {
+            activeFamilyFilter = activeFamilyFilter === key ? null : key;
+            renderLegend();
+            applyFilters();
+          };
+          legendEl.appendChild(item);
+        }
+      }
+
+      function heatColor(val, min, max, cLow, cHigh) {
+        if (val === null || val === undefined) return 'rgba(148,163,184,0.12)';
+        const t = Math.max(0, Math.min(1, (val - min) / (max - min)));
+        const mix = (a, b) => Math.round(a + (b - a) * t);
+        return `rgb(${mix(cLow[0], cHigh[0])}, ${mix(cLow[1], cHigh[1])}, ${mix(cLow[2], cHigh[2])})`;
+      }
+
+      function renderTable() {
+        gridEl.innerHTML = '';
+        const corner = document.createElement('div');
+        corner.className = 'group-label';
+        corner.textContent = 'P\\G';
+        gridEl.appendChild(corner);
+
+        for (let g = 1; g <= 18; g++) {
+          const gl = document.createElement('div');
+          gl.className = 'group-label';
+          gl.textContent = g;
+          gridEl.appendChild(gl);
+        }
+
+        for (let p = 1; p <= 7; p++) {
+          const pl = document.createElement('div');
+          pl.className = 'period-label';
+          pl.textContent = p;
+          gridEl.appendChild(pl);
+
+          for (let g = 1; g <= 18; g++) {
+            if (p === 6 && g === 3) {
+              const ph = document.createElement('div');
+              ph.className = 'series-placeholder';
+              ph.innerHTML = `<span>57–71</span><span style="font-size:9px;opacity:.8">La–Lu</span>`;
+              ph.onclick = () => { activeFamilyFilter = 'lanth'; renderLegend(); applyFilters(); };
+              gridEl.appendChild(ph);
+              continue;
+            }
+            if (p === 7 && g === 3) {
+              const ph = document.createElement('div');
+              ph.className = 'series-placeholder';
+              ph.innerHTML = `<span>89–103</span><span style="font-size:9px;opacity:.8">Ac–Lr</span>`;
+              ph.onclick = () => { activeFamilyFilter = 'actin'; renderLegend(); applyFilters(); };
+              gridEl.appendChild(ph);
+              continue;
+            }
+
+            const el = ELEMENTS.find(e => e.period === p && e.group === g && e.fam !== 'lanth' && e.fam !== 'actin');
+            if (!el) {
+              gridEl.appendChild(document.createElement('div'));
+            } else {
+              gridEl.appendChild(createElementTile(el));
+            }
+          }
+        }
+
+        const sp = document.createElement('div');
+        sp.className = 'fblock-spacer';
+        gridEl.appendChild(sp);
+
+        const lLab = document.createElement('div');
+        lLab.className = 'fblock-label';
+        lLab.textContent = '6 • Lanthanides';
+        gridEl.appendChild(lLab);
+        ELEMENTS.filter(e => e.z >= 57 && e.z <= 71).forEach(el => gridEl.appendChild(createElementTile(el)));
+
+        const aLab = document.createElement('div');
+        aLab.className = 'fblock-label';
+        aLab.textContent = '7 • Actinides';
+        gridEl.appendChild(aLab);
+        ELEMENTS.filter(e => e.z >= 89 && e.z <= 103).forEach(el => gridEl.appendChild(createElementTile(el)));
+
+        applyFilters();
+      }
+
+      function createElementTile(el) {
+        const card = document.createElement('div');
+        card.className = 'el-card';
+        card.dataset.z = el.z;
+
+        let topColor = FAMILIES[el.fam].color;
+        let subText = el.mass;
+
+        if (currentTrend === 'nature') {
+          topColor = el.nature === 'Metal' ? '#eab308' : (el.nature === 'Metalloid' ? '#14b8a6' : '#3b82f6');
+          subText = el.nature;
+        } else if (currentTrend === 'ie') {
+          topColor = heatColor(el.ie, 375, 2372, [59, 130, 246], [239, 68, 68]);
+          subText = el.ie ? `${Math.round(el.ie)} kJ` : '—';
+        } else if (currentTrend === 'egh') {
+          topColor = el.egh === null ? '#64748b' : (el.egh > 0 ? '#fb923c' : heatColor(-el.egh, 0, 350, [56, 189, 248], [34, 197, 94]));
+          subText = el.egh === null ? '—' : `${el.egh > 0 ? '+' : ''}${Math.round(el.egh)} kJ`;
+        } else if (currentTrend === 'en') {
+          topColor = el.en ? heatColor(el.en, 0.7, 4.0, [56, 189, 248], [236, 72, 153]) : '#64748b';
+          subText = el.en ? `χ ${el.en}` : '—';
+        }
+
+        card.style.setProperty('--fam-color', topColor);
+        if (currentTrend !== 'family' && currentTrend !== 'nature') {
+          card.style.background = `linear-gradient(180deg, color-mix(in srgb, ${topColor} 20%, #10182b), #10182b)`;
+        }
+
+        const natShort = el.nature === 'Metal' ? 'M' : (el.nature === 'Metalloid' ? 'Md' : 'Nm');
+        card.innerHTML = `
+          <div class="el-top">
+            <span>${el.z}</span>
+            <span class="el-nature-tag" title="${el.nature}">${natShort}</span>
+          </div>
+          <div class="el-sym">${el.sym}</div>
+          <div class="el-name">${el.name}</div>
+          <div class="el-sub">${subText}</div>
+        `;
+
+        card.onclick = () => onElementClick(el);
+        return card;
+      }
+
+      function applyFilters() {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        document.querySelectorAll('.el-card').forEach(card => {
+          const el = EL_BY_Z[parseInt(card.dataset.z, 10)];
+          let match = true;
+          if (activeFamilyFilter && el.fam !== activeFamilyFilter) match = false;
+          if (q) {
+            const hay = `${el.z} ${el.sym} ${el.name} ${el.nature} ${FAMILIES[el.fam].label} ${el.state}`.toLowerCase();
+            if (!hay.includes(q)) match = false;
+          }
+          card.classList.toggle('dimmed', !match);
+        });
+      }
+
+      function onElementClick(el) {
+        if (currentMode === 'game' && (gameType === 'locate' || gameType === 'photo')) {
+          handleTableGuess(el);
+          return;
+        }
+        openElementModal(el.z);
+      }
+
+      async function openElementModal(z) {
+        currentZ = z;
+        const el = EL_BY_Z[z];
+        const fam = FAMILIES[el.fam];
+        const cfg = parseConfigDetails(el.config);
+
+        document.querySelectorAll('.el-card.selected').forEach(c => c.classList.remove('selected'));
+        const tile = document.querySelector(`.el-card[data-z="${z}"]`);
+        if (tile) tile.classList.add('selected');
+
+        document.getElementById('miniPreview').style.setProperty('--fam-color', fam.color);
+        document.getElementById('miniPos').textContent = `Z = ${el.z} • Period ${el.period}, Group ${el.group}`;
+        document.getElementById('miniSym').textContent = el.sym;
+        document.getElementById('miniSym').style.color = fam.color;
+
+        document.getElementById('mName').textContent = el.name;
+        document.getElementById('mSym').textContent = el.sym;
+        document.getElementById('mZ').textContent = el.z;
+        document.getElementById('mGroupPeriod').textContent = `Period ${el.period} • Group ${el.group} • ${el.block}-block`;
+        document.getElementById('mMass').textContent = `${el.mass} u (g/mol)`;
+        document.getElementById('mState').textContent = `Standard State (STP): ${el.state}`;
+
+        const natClass = el.nature.toLowerCase();
+        document.getElementById('mBadges').innerHTML = `
+          <span class="badge ${natClass}">${el.nature}</span>
+          <span class="badge" style="border-color:${fam.color}; color:${fam.color}">${fam.label}</span>
+          <span class="badge">${el.block}-block</span>
+          <span class="badge">${el.state}</span>
+        `;
+
+        document.getElementById('mConfig').textContent = el.config;
+        document.getElementById('mFullConfig').textContent = `Full: ${cfg.full}`;
+        const shellNames = ['K','L','M','N','O','P','Q'];
+        document.getElementById('mShells').innerHTML = cfg.shells
+          .map((cnt, i) => `<span class="shell-chip">${shellNames[i]}: ${cnt}</span>`)
+          .join('');
+
+        document.getElementById('mIE').textContent = el.ie ? `${el.ie.toLocaleString()} kJ/mol` : 'Unmeasured';
+        document.getElementById('mIEev').textContent = el.ie
+          ? `${(el.ie / 96.485).toFixed(2)} eV • Energy to remove 1st valence e⁻`
+          : 'Synthetic short-lived isotope';
+
+        const eghEl = document.getElementById('mEGH');
+        const eghNote = document.getElementById('mEGHNote');
+        if (el.egh === null) {
+          eghEl.textContent = 'Unmeasured (Synthetic)';
+          eghEl.className = 'prop-val';
+          eghNote.textContent = 'Too short-lived for experimental measurement';
+        } else if (el.egh > 0) {
+          eghEl.textContent = `+${el.egh} kJ/mol`;
+          eghEl.className = 'prop-val endo';
+          eghNote.textContent = 'Endothermic — energy must be supplied to add an e⁻';
+        } else {
+          eghEl.textContent = `${el.egh} kJ/mol`;
+          eghEl.className = 'prop-val exo';
+          eghNote.textContent = 'Exothermic — releases energy when gaining an e⁻';
+        }
+
+        document.getElementById('mEN').textContent = el.en ? `${el.en} (Pauling)` : 'N/A (No scale value)';
+        document.getElementById('mDensity').textContent = el.en
+          ? (el.en >= 3.0 ? 'Very high electron-attracting power' : el.en <= 1.1 ? 'Readily loses valence electrons (electropositive)' : 'Moderate electronegativity')
+          : 'Noble / Superheavy element';
+
+        const fmtK = k => k ? `${k} K` : '—';
+        const fmtC = k => k ? `${(k - 273.15).toFixed(1)} °C` : '—';
+        document.getElementById('mThermal').textContent = `${fmtK(el.meltK)} / ${fmtK(el.boilK)}`;
+        document.getElementById('mThermalC').textContent = `MP / BP: ${fmtC(el.meltK)} / ${fmtC(el.boilK)}`;
+        document.getElementById('mFunFact').textContent = el.fact;
+
+        modalBackdrop.classList.add('open');
+        setVisualTab('photo');
+        startBohrAnimation(el, cfg.shells, fam.color);
+
+        const img = document.getElementById('elPhoto');
+        const loader = document.getElementById('photoLoading');
+        const cap = document.getElementById('photoCaption');
+        img.style.display = 'none';
+        loader.style.display = 'flex';
+        loader.textContent = 'Loading real photo...';
+        cap.innerHTML = `<strong>${el.name} (${el.sym})</strong><span>Fetching verified specimen photo...</span>`;
+
+        const photoInfo = await resolveElementPhoto(el);
+        if (currentZ !== z) return;
+
+        if (photoInfo && photoInfo.url) {
+          img.onload = () => {
+            if (currentZ !== z) return;
+            loader.style.display = 'none';
+            if (visualTab === 'photo') img.style.display = 'block';
+            cap.innerHTML = `<strong>${photoInfo.title}</strong><span>${photoInfo.attr}</span>`;
+          };
+          img.onerror = () => {
+            if (currentZ !== z) return;
+            showNoPhotoFallback(el);
+          };
+          img.src = photoInfo.url;
+        } else {
+          showNoPhotoFallback(el);
+        }
+      }
+
+      function showNoPhotoFallback(el) {
+        const loader = document.getElementById('photoLoading');
+        const cap = document.getElementById('photoCaption');
+        loader.style.display = 'flex';
+        loader.innerHTML = `
+          <div style="text-align:center; padding:16px;">
+            <div style="font-size:36px; font-weight:900; color:var(--accent);">${el.sym}</div>
+            <div style="margin-top:6px; color:#cbd5e1; font-weight:600;">${el.z >= 100 ? 'Synthetic Superheavy Element' : 'Specimen photo unavailable offline'}</div>
+            <div style="margin-top:4px; font-size:11px; color:var(--muted);">Switch to <strong>Bohr Atom Model</strong> above to inspect its live electron shells!</div>
+          </div>
+        `;
+        cap.innerHTML = `<strong>${el.name} (${el.sym})</strong><span>${el.z >= 100 ? 'Only produced atom-by-atom in particle accelerators.' : 'Connect to the internet to fetch Wikimedia Commons specimen photos.'}</span>`;
+      }
+
+      function setVisualTab(tab) {
+        visualTab = tab;
+        document.getElementById('tabPhoto').classList.toggle('active', tab === 'photo');
+        document.getElementById('tabBohr').classList.toggle('active', tab === 'bohr');
+        const img = document.getElementById('elPhoto');
+        const canvas = document.getElementById('bohrCanvas');
+        const loader = document.getElementById('photoLoading');
+        if (tab === 'photo') {
+          canvas.style.display = 'none';
+          if (img.complete && img.naturalWidth > 0) {
+            img.style.display = 'block';
+            loader.style.display = 'none';
+          } else {
+            loader.style.display = 'flex';
+          }
+        } else {
+          img.style.display = 'none';
+          loader.style.display = 'none';
+          canvas.style.display = 'block';
+        }
+      }
+
+      function startBohrAnimation(el, shells, famColor) {
+        if (bohrAnimId) cancelAnimationFrame(bohrAnimId);
+        const canvas = document.getElementById('bohrCanvas');
+        const ctx = canvas.getContext('2d');
+        let t = 0;
+
+        function draw() {
+          const w = canvas.width, h = canvas.height;
+          const cx = w / 2, cy = h / 2;
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+          ctx.fillStyle = famColor;
+          ctx.shadowColor = famColor;
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = '#06101f';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(el.sym, cx, cy);
+
+          const maxR = 152;
+          const minR = 38;
+          const step = shells.length > 1 ? (maxR - minR) / (shells.length - 1) : 0;
+
+          shells.forEach((count, sIdx) => {
+            const r = shells.length === 1 ? 75 : minR + sIdx * step;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            const dir = sIdx % 2 === 0 ? 1 : -1;
+            const speed = 0.012 / (1 + sIdx * 0.45);
+            for (let i = 0; i < count; i++) {
+              const ang = (Math.PI * 2 * i) / count + t * speed * dir;
+              const ex = cx + Math.cos(ang) * r;
+              const ey = cy + Math.sin(ang) * r;
+              ctx.beginPath();
+              ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#38bdf8';
+              ctx.fill();
+            }
+          });
+
+          t += 1;
+          bohrAnimId = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+
+      function updateGameHUD() {
+        document.getElementById('gScore').textContent = gScore;
+        document.getElementById('gStreak').textContent = gStreak;
+        if (gScore > gBest) {
+          gBest = gScore;
+          localStorage.setItem('pt_fame_best', String(gBest));
+        }
+        document.getElementById('gBest').textContent = gBest;
+      }
+
+      async function nextQuestion() {
+        const qEl = document.getElementById('gameQuestion');
+        const subEl = document.getElementById('gameSub');
+        const optEl = document.getElementById('gameOptions');
+        const pBox = document.getElementById('gamePhotoBox');
+        const pImg = document.getElementById('gamePhotoImg');
+        optEl.innerHTML = '';
+        pBox.style.display = 'none';
+
+        if (gameType === 'locate') {
+          const target = ELEMENTS[Math.floor(Math.random() * 86)];
+          currentQuestion = { type: 'locate', target };
+          qEl.textContent = `Click on the Periodic Table tile for: ${target.config} (${FAMILIES[target.fam].label})`;
+          subEl.textContent = `Clue: ${target.nature} • Atomic Mass ~${Math.round(target.mass)} u • ${target.fact}`;
+        } else if (gameType === 'photo') {
+          const pool = ELEMENTS.filter(e => e.z <= 92);
+          const target = pool[Math.floor(Math.random() * pool.length)];
+          currentQuestion = { type: 'photo', target };
+          const maskedFact = target.fact.replaceAll(target.name, 'this element').replaceAll(target.name.toLowerCase(), 'this element');
+          qEl.textContent = `Photo & Fun Fact Detective: Click this element on the table (or pick below)!`;
+          subEl.textContent = `Clue: ${maskedFact} (${target.nature}, Group ${target.group}, Period ${target.period})`;
+
+          const photo = await resolveElementPhoto(target);
+          if (photo && photo.url && currentQuestion?.target?.z === target.z) {
+            pImg.src = photo.url;
+            pBox.style.display = 'block';
+          }
+          const choices = makeChoices(target, pool);
+          choices.forEach(c => {
+            const b = document.createElement('button');
+            b.className = 'opt-btn';
+            b.textContent = `${c.name} (${c.sym})`;
+            b.onclick = () => checkOptionGuess(c, b);
+            optEl.appendChild(b);
+          });
+        } else {
+          const quizBank = buildQuizQuestion();
+          currentQuestion = { type: 'quiz', ...quizBank };
+          qEl.textContent = quizBank.q;
+          subEl.textContent = quizBank.sub;
+          quizBank.options.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'opt-btn';
+            b.textContent = opt;
+            b.onclick = () => checkQuizOption(opt, b);
+            optEl.appendChild(b);
+          });
+        }
+      }
+
+      function makeChoices(target, pool) {
+        const set = new Set([target]);
+        while (set.size < 4) set.add(pool[Math.floor(Math.random() * pool.length)]);
+        return [...set].sort(() => Math.random() - 0.5);
+      }
+
+      function buildQuizQuestion() {
+        const kind = Math.floor(Math.random() * 5);
+        if (kind === 0) {
+          const el = ELEMENTS[Math.floor(Math.random() * 54)];
+          return {
+            q: `How is ${el.name} (${el.sym}, Z=${el.z}) classified?`,
+            sub: `Located in Period ${el.period}, Group ${el.group}.`,
+            options: ['Metal', 'Metalloid', 'Nonmetal'],
+            answer: el.nature
+          };
+        } else if (kind === 1) {
+          const pairPool = [
+            { q: 'Which element has the MOST NEGATIVE electron gain enthalpy (ΔₑgH = -348.6 kJ/mol)?', sub: 'Think about 2p vs 3p inter-electronic repulsion!', options: ['Fluorine (F)', 'Chlorine (Cl)', 'Oxygen (O)', 'Sulfur (S)'], answer: 'Chlorine (Cl)' },
+            { q: 'Why does Nitrogen (1402 kJ/mol) have a HIGHER 1st ionisation energy than Oxygen (1314 kJ/mol)?', sub: 'Check their 2p subshells.', options: ['Half-filled 2p³ stability in N', 'Nitrogen has more protons', 'Oxygen is a metal', 'Nitrogen has a larger radius'], answer: 'Half-filled 2p³ stability in N' },
+            { q: 'Which element has the HIGHEST first ionisation energy (2372.3 kJ/mol) in the entire periodic table?', sub: 'Period 1, Group 18.', options: ['Neon (Ne)', 'Fluorine (F)', 'Helium (He)', 'Hydrogen (H)'], answer: 'Helium (He)' },
+            { q: 'Which element has a POSITIVE (endothermic) electron gain enthalpy?', sub: 'Stable filled or half-filled shells resist extra electrons.', options: ['Chlorine (Cl)', 'Neon (Ne)', 'Carbon (C)', 'Sulfur (S)'], answer: 'Neon (Ne)' },
+            { q: 'Which two elements are LIQUID at standard room temperature?', sub: 'One is a metal, one is a halogen.', options: ['Gallium & Iodine', 'Mercury & Bromine', 'Cesium & Fluorine', 'Lead & Chlorine'], answer: 'Mercury & Bromine' }
+          ];
+          return pairPool[Math.floor(Math.random() * pairPool.length)];
+        } else if (kind === 2) {
+          const el = ELEMENTS[Math.floor(Math.random() * 36)];
+          const wrong1 = ELEMENTS[(el.z + 2) % 36].config;
+          const wrong2 = ELEMENTS[(el.z + 5) % 36].config;
+          const wrong3 = ELEMENTS[(el.z + 9) % 36].config;
+          const opts = [...new Set([el.config, wrong1, wrong2, wrong3])].sort(() => Math.random() - 0.5);
+          return {
+            q: `What is the ground-state electronic configuration of ${el.name} (Z = ${el.z})?`,
+            sub: `Watch out for d-block exceptions like Cr and Cu!`,
+            options: opts,
+            answer: el.config
+          };
+        } else if (kind === 3) {
+          const mets = ELEMENTS.filter(e => e.nature === 'Metalloid');
+          const target = mets[Math.floor(Math.random() * mets.length)];
+          const nonMets = ELEMENTS.filter(e => e.nature !== 'Metalloid' && e.z <= 54);
+          const picks = [target, nonMets[2], nonMets[10], nonMets[20]].sort(() => Math.random() - 0.5);
+          return {
+            q: `Which of these elements is a METALLOID?`,
+            sub: `Metalloids sit along the diagonal staircase between metals and nonmetals.`,
+            options: picks.map(p => `${p.name} (${p.sym})`),
+            answer: `${target.name} (${target.sym})`
+          };
+        } else {
+          const a = ELEMENTS[Math.floor(Math.random() * 54)];
+          let b = ELEMENTS[Math.floor(Math.random() * 54)];
+          while (b.z === a.z || Math.abs(a.ie - b.ie) < 20) b = ELEMENTS[Math.floor(Math.random() * 54)];
+          const ans = a.ie > b.ie ? `${a.name} (${a.sym})` : `${b.name} (${b.sym})`;
+          return {
+            q: `Which element has a HIGHER first ionisation energy?`,
+            sub: `Hint: ${a.name} is Group ${a.group}/Period ${a.period}; ${b.name} is Group ${b.group}/Period ${b.period}.`,
+            options: [`${a.name} (${a.sym})`, `${b.name} (${b.sym})`],
+            answer: ans
+          };
+        }
+      }
+
+      function handleTableGuess(el) {
+        if (!currentQuestion || !currentQuestion.target) return;
+        const ok = el.z === currentQuestion.target.z;
+        const subEl = document.getElementById('gameSub');
+        if (ok) {
+          gScore += 10 + gStreak * 2;
+          gStreak += 1;
+          updateGameHUD();
+          subEl.innerHTML = `<span class="exo">✔ Spot on! That's ${el.name} (${el.sym})! Loading next...</span>`;
+          setTimeout(nextQuestion, 1100);
+        } else {
+          gStreak = 0;
+          updateGameHUD();
+          subEl.innerHTML = `<span class="endo">✖ You clicked ${el.name} (${el.sym}). Try again or click Next Question!</span>`;
+        }
+      }
+
+      function checkOptionGuess(el, btn) {
+        if (!currentQuestion) return;
+        const ok = el.z === currentQuestion.target.z;
+        btn.classList.add(ok ? 'correct' : 'wrong');
+        if (ok) {
+          gScore += 10 + gStreak * 2;
+          gStreak += 1;
+          updateGameHUD();
+          document.getElementById('gameSub').innerHTML = `<span class="exo">✔ Correct! ${el.name} (${el.sym})!</span>`;
+          setTimeout(nextQuestion, 1100);
+        } else {
+          gStreak = 0;
+          updateGameHUD();
+        }
+      }
+
+      function checkQuizOption(opt, btn) {
+        if (!currentQuestion) return;
+        const ok = opt === currentQuestion.answer;
+        btn.classList.add(ok ? 'correct' : 'wrong');
+        if (ok) {
+          gScore += 10 + gStreak * 2;
+          gStreak += 1;
+          updateGameHUD();
+          document.getElementById('gameSub').innerHTML = `<span class="exo">✔ Correct! Answer: ${currentQuestion.answer}</span>`;
+          setTimeout(nextQuestion, 1100);
+        } else {
+          gStreak = 0;
+          updateGameHUD();
+          document.getElementById('gameSub').innerHTML = `<span class="endo">✖ Not quite—try another option!</span>`;
+        }
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        if (bohrAnimId) {
+          cancelAnimationFrame(bohrAnimId);
+          bohrAnimId = null;
+        }
+      }
+
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('trendSelect').addEventListener('change', e => {
+        currentTrend = e.target.value;
+        renderTable();
+      });
+
+      document.getElementById('btnExploreMode').onclick = () => {
+        currentMode = 'explore';
+        document.getElementById('btnExploreMode').classList.add('active');
+        document.getElementById('btnGameMode').classList.remove('active');
+        document.getElementById('gameHud').classList.remove('active');
+      };
+
+      document.getElementById('btnGameMode').onclick = () => {
+        currentMode = 'game';
+        document.getElementById('btnGameMode').classList.add('active');
+        document.getElementById('btnExploreMode').classList.remove('active');
+        document.getElementById('gameHud').classList.add('active');
+        updateGameHUD();
+        nextQuestion();
+      };
+
+      document.querySelectorAll('.game-modes .pill-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.game-modes .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          gameType = btn.dataset.gmode;
+          nextQuestion();
+        };
+      });
+
+      document.getElementById('btnSkipQ').onclick = nextQuestion;
+      document.getElementById('tabPhoto').onclick = () => setVisualTab('photo');
+      document.getElementById('tabBohr').onclick = () => setVisualTab('bohr');
+      document.getElementById('btnCloseModal').onclick = closeModal;
+      modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+      document.getElementById('btnPrevEl').onclick = () => openElementModal(currentZ > 1 ? currentZ - 1 : 118);
+      document.getElementById('btnNextEl').onclick = () => openElementModal(currentZ < 118 ? currentZ + 1 : 1);
+
+      document.addEventListener('keydown', e => {
+        if (!modalBackdrop.classList.contains('open')) return;
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowLeft') openElementModal(currentZ > 1 ? currentZ - 1 : 118);
+        if (e.key === 'ArrowRight') openElementModal(currentZ < 118 ? currentZ + 1 : 1);
+      });
+
+      renderLegend();
+      renderTable();
+
+      return { onHide: closeModal };
+    })();
+
+    // =========================================================
+    // MODULE 2: REACTION STUDIO (ISOLATED SCOPE)
+    // =========================================================
+    const ReactionStudioApp = (() => {
+      const GROUP_A = [
+        { id:'K',     group:'Alkali Metals',     kind:'metal', name:'Potassium',          formula:'K',       val:1, rank:14, col:'#c084fc', flame:'#d946ef', state:'Soft metal (s)' },
+        { id:'Na',    group:'Alkali Metals',     kind:'metal', name:'Sodium',             formula:'Na',      val:1, rank:13, col:'#818cf8', flame:'#facc15', state:'Soft metal (s)' },
+        { id:'Ca',    group:'Alkaline Earth',    kind:'metal', name:'Calcium',            formula:'Ca',      val:2, rank:12, col:'#cbd5e1', flame:'#f97316', state:'Silvery metal (s)' },
+        { id:'Mg',    group:'Alkaline Earth',    kind:'metal', name:'Magnesium',          formula:'Mg',      val:2, rank:11, col:'#e2e8f0', flame:'#ffffff', state:'Silvery metal (s)' },
+        { id:'Al',    group:'Post-Transition',   kind:'metal', name:'Aluminium',          formula:'Al',      val:3, rank:10, col:'#cbd5e1', flame:null,      state:'Light metal (s)' },
+        { id:'Zn',    group:'Transition Metals', kind:'metal', name:'Zinc',               formula:'Zn',      val:2, rank:9,  col:'#94a3b8', flame:null,      state:'Bluish-silver metal (s)' },
+        { id:'Fe',    group:'Transition Metals', kind:'metal', name:'Iron',               formula:'Fe',      val:2, rank:7,  col:'#64748b', flame:'#fbbf24', state:'Grey metal (s)' },
+        { id:'Pb',    group:'Post-Transition',   kind:'metal', name:'Lead',               formula:'Pb',      val:2, rank:6,  col:'#475569', flame:null,      state:'Heavy grey metal (s)' },
+        { id:'Cu',    group:'Transition Metals', kind:'metal', name:'Copper',             formula:'Cu',      val:2, rank:4,  col:'#f97316', flame:'#22c55e', state:'Reddish-brown metal (s)' },
+        { id:'Ag',    group:'Transition Metals', kind:'metal', name:'Silver',             formula:'Ag',      val:1, rank:2,  col:'#f8fafc', flame:null,      state:'Shiny white metal (s)' },
+        { id:'Au',    group:'Transition Metals', kind:'metal', name:'Gold',               formula:'Au',      val:3, rank:1,  col:'#facc15', flame:null,      state:'Yellow noble metal (s)' },
+
+        { id:'C',     group:'Non-metals',        kind:'nonmetal', name:'Carbon',          formula:'C',       val:4, rank:0,  col:'#334155', flame:'#fb923c', state:'Black solid (s)' },
+        { id:'S',     group:'Non-metals',        kind:'nonmetal', name:'Sulfur',          formula:'S',       val:2, rank:0,  col:'#eab308', flame:'#38bdf8', state:'Yellow solid (s)' },
+        { id:'P',     group:'Non-metals',        kind:'nonmetal', name:'Phosphorus',      formula:'P',       val:5, rank:0,  col:'#dc2626', flame:'#fef08a', state:'Waxy solid (s)' },
+
+        { id:'NaOH',  group:'Bases (Alkalis)',   kind:'base',  name:'Sodium hydroxide',   formula:'NaOH',    cat:'Na',  oh:1, col:'#818cf8', state:'Aqueous base (aq)' },
+        { id:'KOH',   group:'Bases (Alkalis)',   kind:'base',  name:'Potassium hydroxide',formula:'KOH',     cat:'K',   oh:1, col:'#c084fc', state:'Aqueous base (aq)' },
+        { id:'CaOH2', group:'Bases (Alkalis)',   kind:'base',  name:'Calcium hydroxide',  formula:'Ca(OH)₂', cat:'Ca',  oh:2, col:'#cbd5e1', state:'Limewater (aq)' },
+        { id:'CaCO3', group:'Carbonates',        kind:'carb',  name:'Calcium carbonate',  formula:'CaCO₃',   cat:'Ca',  h:0, col:'#f8fafc', state:'White chalk solid (s)' },
+        { id:'Na2CO3',group:'Carbonates',        kind:'carb',  name:'Sodium carbonate',   formula:'Na₂CO₃',  cat:'Na',  h:0, col:'#e2e8f0', state:'White solid/aq (s)' },
+        { id:'NaHCO3',group:'Carbonates',        kind:'carb',  name:'Sodium bicarbonate', formula:'NaHCO₃',  cat:'Na',  h:1, col:'#f1f5f9', state:'Baking soda (s)' }
+      ];
+
+      const GROUP_B = [
+        { id:'HCl',      group:'Acids',          kind:'acid',  name:'Hydrochloric acid',   formula:'HCl',      anion:'Cl',     anName:'chloride', anVal:1, phStart:1.2, col:'rgba(226,232,240,0.09)', state:'Dilute acid (aq)' },
+        { id:'H2SO4',    group:'Acids',          kind:'acid',  name:'Sulfuric acid',       formula:'H₂SO₄',    anion:'SO₄',    anName:'sulfate',  anVal:2, phStart:1.0, col:'rgba(226,232,240,0.09)', state:'Dilute acid (aq)' },
+        { id:'HNO3',     group:'Acids',          kind:'acid',  name:'Nitric acid',         formula:'HNO₃',     anion:'NO₃',    anName:'nitrate',  anVal:1, phStart:1.1, oxidizing:true, col:'rgba(254,249,195,0.11)', state:'Oxidizing acid (aq)' },
+        { id:'CH3COOH',  group:'Acids',          kind:'acid',  name:'Acetic acid',         formula:'CH₃COOH',  anion:'CH₃COO', anName:'acetate',  anVal:1, phStart:2.9, col:'rgba(226,232,240,0.09)', state:'Weak acid (aq)' },
+
+        { id:'O2',       group:'Gases & Water',  kind:'gas',   name:'Oxygen gas',          formula:'O₂',       col:'rgba(226,232,240,0.05)', state:'Colourless gas (g)' },
+        { id:'Cl2',      group:'Gases & Water',  kind:'gas',   name:'Chlorine gas',        formula:'Cl₂',      col:'rgba(163,230,53,0.28)', state:'Pale yellow-green gas (g)' },
+        { id:'H2O',      group:'Gases & Water',  kind:'water', name:'Water',               formula:'H₂O',      phStart:7.0, col:'rgba(226,232,240,0.08)', state:'Clear colourless liquid (l)' },
+
+        { id:'CuSO4',    group:'Salt Solutions', kind:'salt',  name:'Copper(II) sulfate',  formula:'CuSO₄',    cat:'Cu', rank:4, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.0, col:'rgba(14,165,233,0.58)', solName:'Bright blue solution', state:'Blue solution (aq)' },
+        { id:'FeSO4',    group:'Salt Solutions', kind:'salt',  name:'Iron(II) sulfate',    formula:'FeSO₄',    cat:'Fe', rank:7, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.2, col:'rgba(74,222,128,0.34)', solName:'Pale green solution', state:'Pale green solution (aq)' },
+        { id:'AgNO3',    group:'Salt Solutions', kind:'salt',  name:'Silver nitrate',      formula:'AgNO₃',    cat:'Ag', rank:2, anion:'NO₃', anName:'nitrate', anVal:1, phStart:6.0, col:'rgba(226,232,240,0.09)', solName:'Clear colourless solution', state:'Clear solution (aq)' },
+        { id:'PbNO3_2',  group:'Salt Solutions', kind:'salt',  name:'Lead(II) nitrate',    formula:'Pb(NO₃)₂', cat:'Pb', rank:6, anion:'NO₃', anName:'nitrate', anVal:1, phStart:5.5, col:'rgba(226,232,240,0.09)', solName:'Clear colourless solution', state:'Clear solution (aq)' }
+      ];
+
+      const SUB = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
+      const toSub = n => String(n).split('').map(c => SUB[c] || c).join('');
+
+      function makeSaltFormula(catSym, catVal, anion, anVal) {
+        const g = (a, b) => b === 0 ? a : g(b, a % b);
+        const d = g(catVal, anVal);
+        const cCnt = anVal / d;
+        const aCnt = catVal / d;
+        const poly = anion.length > 2 || /[₀-₉]/.test(anion);
+        const left = catSym + (cCnt > 1 ? toSub(cCnt) : '');
+        const right = aCnt > 1 ? (poly ? `(${anion})${toSub(aCnt)}` : `${anion}${toSub(aCnt)}`) : anion;
+        return left + right;
+      }
+
+      const PH_SPECTRUM = [
+        '#dc2626', '#ef4444', '#f97316', '#fb923c', '#eab308', '#84cc16', '#22c55e',
+        '#10b981', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#a855f7'
+      ];
+
+      function phToColor(ph) {
+        if (ph <= 2.5) return '#ef4444';
+        if (ph <= 4.5) return '#f97316';
+        if (ph <= 6.2) return '#eab308';
+        if (ph <= 7.8) return '#22c55e';
+        if (ph <= 10.5) return '#3b82f6';
+        return '#a855f7';
+      }
+
+      function evaluateReaction(idA, idB) {
+        const a = GROUP_A.find(x => x.id === idA);
+        const b = GROUP_B.find(x => x.id === idB);
+
+        const H_RANK = 8;
+
+        const baseRes = {
+          a, b,
+          title: `${a.name} + ${b.name}`,
+          occurs: false,
+          category: 'Unreactive Pair',
+          equation: `${a.formula} + ${b.formula} → No Reaction`,
+          gas: 'None',
+          gasBadge: 'No Gas',
+          gasColor: null,
+          reactants: [
+            { name: a.name, formula: a.formula, state: a.state },
+            { name: b.name, formula: b.formula, state: b.state }
+          ],
+          products: [
+            { name: 'No new product formed', formula: 'No Reaction', state: 'Unchanged' }
+          ],
+          colorBefore: b.col,
+          colorAfter: b.col,
+          colorBeforeLabel: b.solName || (b.kind === 'gas' ? b.state : 'Clear colourless solution'),
+          colorAfterLabel: b.solName || (b.kind === 'gas' ? 'Unchanged' : 'Clear colourless (Unchanged)'),
+          phBefore: b.phStart || 7.0,
+          phAfter: b.phStart || 7.0,
+          tempLabel: 'No temperature change',
+          tempColor: '#38bdf8',
+          precipitate: null,
+          flame: null,
+          solidTintAfter: a.col,
+          observable: 'No fizzing, no precipitate, and no color change observed.',
+          explain: 'Under standard conditions, these substances do not react significantly.',
+          safety: 'Educational virtual simulation only. Never mix real chemicals without qualified supervision.'
+        };
+
+        if (a.kind === 'metal' && b.kind === 'acid') {
+          if (b.id === 'HNO3') {
+            if (a.id === 'Au') {
+              return {
+                ...baseRes,
+                category: 'Noble Metal Resistance',
+                observable: 'Gold remains completely shiny and untouched in pure Nitric acid.',
+                explain: 'Gold sits at the very bottom of the activity series and resists pure Nitric acid alone (it only dissolves in aqua regia, a mixture of HCl and HNO₃).'
+              };
+            }
+            if (a.id === 'Al' || a.id === 'Fe') {
+              return {
+                ...baseRes,
+                category: 'Passivation / Oxidizing Acid Exception',
+                occurs: true,
+                equation: a.id === 'Fe' ? 'Fe(s) + 4HNO₃(aq) → Fe(NO₃)₃(aq) + NO(g)↑ + 2H₂O(l)' : 'With dilute HNO₃: slow reaction; concentrated HNO₃ passivates ' + a.name,
+                gas: 'Nitrogen monoxide (NO) / Nitrogen dioxide (NO₂) — NOT Hydrogen!',
+                gasBadge: 'Gas: NO / NO₂ (Not H₂)',
+                gasColor: '#fb923c',
+                products: [
+                  { name: `${a.name}(III) nitrate`, formula: `${a.formula}(NO₃)₃`, state: 'Aqueous salt (aq)' },
+                  { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas → brown NO₂ in air (g)' },
+                  { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+                ],
+                colorAfter: a.id === 'Fe' ? 'rgba(234,179,8,0.42)' : 'rgba(226,232,240,0.10)',
+                colorAfterLabel: a.id === 'Fe' ? 'Yellow-amber Fe³⁺ solution' : 'Clear colourless solution (passivates if conc.)',
+                phAfter: 2.0,
+                tempLabel: 'Exothermic (Warm)',
+                tempColor: '#fb923c',
+                observable: 'Reddish-brown nitrogen oxide fumes appear above the liquid instead of hydrogen bubbles; concentrated HNO₃ forms a protective oxide film.',
+                explain: 'Nitric acid is a strong oxidizing acid! Instead of releasing H₂ gas, nitrate ions oxidize the metal and are reduced to Nitrogen monoxide (NO), which turns brown NO₂ in air.'
+              };
+            }
+            if (a.id === 'Cu' || a.id === 'Ag') {
+              const eq = a.id === 'Cu'
+                ? '3Cu(s) + 8HNO₃(aq) → 3Cu(NO₃)₂(aq) + 2NO(g)↑ + 4H₂O(l)'
+                : '3Ag(s) + 4HNO₃(aq) → 3AgNO₃(aq) + NO(g)↑ + 2H₂O(l)';
+              const saltF = a.id === 'Cu' ? 'Cu(NO₃)₂' : 'AgNO₃';
+              const saltN = a.id === 'Cu' ? 'Copper(II) nitrate' : 'Silver nitrate';
+              return {
+                ...baseRes,
+                occurs: true,
+                category: 'Oxidizing Acid Redox Reaction',
+                equation: eq,
+                gas: 'Nitrogen monoxide (NO) — turns reddish-brown NO₂ in air',
+                gasBadge: 'Gas: NO / NO₂',
+                gasColor: '#f97316',
+                products: [
+                  { name: saltN, formula: saltF, state: 'Aqueous salt (aq)' },
+                  { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
+                  { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+                ],
+                colorAfter: a.id === 'Cu' ? 'rgba(14,165,233,0.62)' : 'rgba(226,232,240,0.10)',
+                colorAfterLabel: a.id === 'Cu' ? 'Deep sky-blue Cu(NO₃)₂ solution' : 'Clear colourless AgNO₃ solution',
+                phAfter: 2.2,
+                tempLabel: 'Exothermic (Warm)',
+                tempColor: '#f97316',
+                observable: a.id === 'Cu'
+                  ? 'The colourless acid turns vivid sky-blue as Copper(II) nitrate forms, accompanied by brown NO₂ fumes in air!'
+                  : 'Silver dissolves into a clear colourless solution while brown nitrogen oxide fumes appear in air.',
+                explain: 'Even though Copper and Silver cannot displace H₂ from dilute HCl, Nitric acid is an oxidizing acid that directly oxidizes Cu and Ag into their nitrate salts while forming NO/NO₂ gas and Water.'
+              };
+            }
+            const saltF = makeSaltFormula(a.formula, a.val, 'NO₃', 1);
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Oxidizing Acid Redox',
+              equation: a.val === 2
+                ? `3${a.formula}(s) + 8HNO₃(aq) → 3${saltF}(aq) + 2NO(g)↑ + 4H₂O(l)`
+                : `3${a.formula}(s) + 4HNO₃(aq) → 3${saltF}(aq) + NO(g)↑ + 2H₂O(l)`,
+              gas: 'Nitrogen oxides (NO / NO₂) — (Note: very dilute cold HNO₃ with Mg can release H₂)',
+              gasBadge: 'Gas: NO / NO₂',
+              gasColor: '#fb923c',
+              products: [
+                { name: `${a.name} nitrate`, formula: saltF, state: 'Aqueous salt (aq)' },
+                { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
+                { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+              ],
+              colorAfter: 'rgba(226,232,240,0.10)',
+              colorAfterLabel: 'Clear colourless nitrate solution',
+              phAfter: 2.8,
+              tempLabel: 'Exothermic (Hot)',
+              tempColor: '#ef4444',
+              observable: 'Rapid bubbling with brown fumes above the solution as the metal dissolves into a clear colourless liquid.',
+              explain: 'Because Nitric acid is an oxidizing agent, H⁺ ions are normally reduced to water and nitrogen oxides rather than H₂ gas (except with Mg/Mn in ultra-dilute cold HNO₃).'
+            };
+          }
+
+          if (a.rank < H_RANK) {
+            return {
+              ...baseRes,
+              category: 'Activity Series Exception (No Reaction)',
+              observable: `${a.name} sits untouched in dilute ${b.name}. No bubbles or color change occur.`,
+              explain: `${a.name} (${a.formula}) sits BELOW Hydrogen in the metal reactivity series, so it cannot donate electrons to H⁺ ions in dilute ${b.name}.`
+            };
+          }
+
+          if (a.id === 'Pb' && (b.id === 'HCl' || b.id === 'H2SO4')) {
+            const coat = b.id === 'HCl' ? 'PbCl₂' : 'PbSO₄';
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Surface Passivation (Stops Quickly)',
+              equation: b.id === 'HCl'
+                ? 'Pb(s) + 2HCl(aq) → PbCl₂(s)↓ + H₂(g) (stops rapidly)'
+                : 'Pb(s) + H₂SO₄(aq) → PbSO₄(s)↓ + H₂(g) (stops rapidly)',
+              gas: 'Trace Hydrogen (H₂) briefly, then stops',
+              gasBadge: 'Trace H₂ (Passivated)',
+              gasColor: '#94a3b8',
+              products: [
+                { name: `Insoluble Lead(II) ${b.anName}`, formula: coat, state: 'Protective white crust (s)' },
+                { name: 'Hydrogen (trace)', formula: 'H₂', state: 'Stops quickly (g)' }
+              ],
+              precipitate: { color: '#f8fafc', label: `${coat} coating` },
+              colorAfter: 'rgba(226,232,240,0.24)',
+              colorAfterLabel: `Slightly cloudy white ${coat} layer on Lead`,
+              phAfter: b.phStart + 0.3,
+              tempLabel: 'Minimal heat',
+              tempColor: '#94a3b8',
+              observable: 'A few tiny bubbles appear for a moment, then a white insoluble crust coats the Lead and stops further reaction.',
+              explain: `Although Lead is slightly above Hydrogen, ${coat} is insoluble in cold dilute ${b.name}, forming an airtight layer that shields the Lead underneath.`
+            };
+          }
+
+          const saltF = makeSaltFormula(a.formula, a.val, b.anion, b.anVal);
+          const saltName = `${a.name} ${b.anName}`;
+          let eq = '';
+          if (b.anVal === 1) {
+            if (a.val === 1) eq = `2${a.formula}(s) + 2${b.formula}(aq) → 2${saltF}(aq) + H₂(g)↑`;
+            if (a.val === 2) eq = `${a.formula}(s) + 2${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+            if (a.val === 3) eq = `2${a.formula}(s) + 6${b.formula}(aq) → 2${saltF}(aq) + 3H₂(g)↑`;
+          } else {
+            if (a.val === 1) eq = `2${a.formula}(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+            if (a.val === 2) eq = `${a.formula}(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂(g)↑`;
+            if (a.val === 3) eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${saltF}(aq) + 3H₂(g)↑`;
+          }
+
+          const isViolent = a.rank >= 12;
+          const afterCol = a.id === 'Fe' ? 'rgba(74,222,128,0.34)' : 'rgba(226,232,240,0.09)';
+          const afterLbl = a.id === 'Fe' ? 'Pale green Fe²⁺ solution + H₂ bubbles' : 'Clear colourless salt solution + H₂ bubbles';
+
+          return {
+            ...baseRes,
+            occurs: true,
+            category: isViolent ? 'Vigorous Metal + Acid (Redox)' : 'Metal + Acid (Single Displacement)',
+            equation: eq,
+            gas: 'Hydrogen gas (H₂)',
+            gasBadge: 'Gas: Hydrogen (H₂)',
+            gasColor: '#38bdf8',
+            products: [
+              { name: saltName, formula: saltF, state: 'Aqueous salt (aq)' },
+              { name: 'Hydrogen', formula: 'H₂', state: 'Colorless gas bubbles (g)' }
+            ],
+            colorAfter: afterCol,
+            colorAfterLabel: afterLbl,
+            phAfter: b.id === 'CH3COOH' ? 4.8 : 4.2,
+            tempLabel: isViolent ? 'Highly Exothermic!' : 'Exothermic (Warm)',
+            tempColor: isViolent ? '#ef4444' : '#fb923c',
+            flame: isViolent ? a.flame : null,
+            observable: (isViolent ? 'Extremely rapid fizzing and intense heat! ' : 'Steady stream of colorless Hydrogen gas bubbles rises as the metal dissolves. ') + (a.id === 'Fe' ? 'Solution turns pale green (Fe²⁺).' : 'Solution remains colourless.'),
+            explain: `${a.name} is above Hydrogen in the reactivity series, so it transfers electrons to H⁺ ions to form Hydrogen gas (H₂) and ${saltName} (${saltF}).` + (a.id === 'Al' ? ' (Note: Aluminium has a thin Al₂O₃ surface film that dissolves first before rapid bubbling begins.)' : '')
+          };
+        }
+
+        if (a.kind === 'base' && b.kind === 'acid') {
+          const catVal = a.oh;
+          const saltF = makeSaltFormula(a.cat, catVal, b.anion, b.anVal);
+          const catName = a.name.split(' ')[0];
+          const saltName = `${catName} ${b.anName}`;
+          let eq = '';
+          if (catVal === 1 && b.anVal === 1) eq = `${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l)`;
+          else if (catVal === 1 && b.anVal === 2) eq = `2${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l)`;
+          else if (catVal === 2 && b.anVal === 1) eq = `${a.formula}(aq) + 2${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l)`;
+          else eq = `${a.formula}(aq) + ${b.formula}(aq) → ${saltF}(s/aq) + 2H₂O(l)`;
+
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Acid–Base Neutralization',
+            equation: eq,
+            gas: 'None',
+            gasBadge: 'No Gas Formed',
+            products: [
+              { name: saltName, formula: saltF, state: 'Salt in water (aq)' },
+              { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+            ],
+            colorBefore: 'rgba(226,232,240,0.09)',
+            colorAfter: 'rgba(226,232,240,0.09)',
+            colorBeforeLabel: 'Clear colourless solution',
+            colorAfterLabel: 'Clear colourless salt solution',
+            phBefore: b.phStart,
+            phAfter: b.id === 'CH3COOH' ? 8.2 : 7.0,
+            tempLabel: 'Exothermic (Gentle warmth)',
+            tempColor: '#fb923c',
+            observable: 'No gas bubbles, and the actual liquid remains clear and colourless. Check the Universal Indicator strip below to watch the pH shift from acidic Red to neutral Emerald Green (pH 7)!',
+            explain: `H⁺ ions from ${b.name} combine with OH⁻ ions from ${a.name} to make neutral Water (H₂O), leaving colourless ${saltName} (${saltF}) dissolved in solution.`
+          };
+        }
+
+        if (a.kind === 'carb' && b.kind === 'acid') {
+          const catVal = a.cat === 'Ca' ? 2 : 1;
+          const saltF = makeSaltFormula(a.cat, catVal, b.anion, b.anVal);
+          const catName = a.name.split(' ')[0];
+          const saltName = `${catName} ${b.anName}`;
+          let eq = '';
+          if (a.id === 'NaHCO3') {
+            eq = b.anVal === 1
+              ? `NaHCO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+              : `2NaHCO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + 2H₂O(l) + 2CO₂(g)↑`;
+          } else if (catVal === 1) {
+            eq = b.anVal === 1
+              ? `Na₂CO₃(s) + 2${b.formula}(aq) → 2${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+              : `Na₂CO₃(s) + ${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`;
+          } else {
+            eq = b.anVal === 1
+              ? `CaCO₃(s) + 2${b.formula}(aq) → ${saltF}(aq) + H₂O(l) + CO₂(g)↑`
+              : `CaCO₃(s) + ${b.formula}(aq) → ${saltF}(s) + H₂O(l) + CO₂(g)↑`;
+          }
+
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Acid–Carbonate Reaction',
+            equation: eq,
+            gas: 'Carbon dioxide (CO₂) — turns limewater milky',
+            gasBadge: 'Gas: Carbon dioxide (CO₂)',
+            gasColor: '#2dd4bf',
+            products: [
+              { name: saltName, formula: saltF, state: 'Salt (aq)' },
+              { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' },
+              { name: 'Carbon dioxide', formula: 'CO₂', state: 'Fizzing gas (g)' }
+            ],
+            colorAfter: 'rgba(226,232,240,0.10)',
+            colorAfterLabel: 'Clear colourless solution + CO₂ fizzing',
+            phBefore: b.phStart,
+            phAfter: 6.5,
+            tempLabel: a.id === 'NaHCO3' ? 'Slightly Endothermic (Cool)' : 'Mildly Exothermic',
+            tempColor: a.id === 'NaHCO3' ? '#38bdf8' : '#fb923c',
+            observable: 'Rapid fizzing (effervescence) of Carbon dioxide gas as the white carbonate dissolves into a clear colourless solution.',
+            explain: `Acid reacts with carbonate ions to form unstable carbonic acid (H₂CO₃), which instantly breaks down into Water (H₂O) and bubbling Carbon dioxide gas (CO₂).`
+          };
+        }
+
+        if (b.id === 'O2') {
+          if (a.id === 'Ag' || a.id === 'Au') {
+            return {
+              ...baseRes,
+              category: 'Noble Metal Stability',
+              observable: `${a.name} stays bright and does not oxidize in Oxygen gas under normal heating.`,
+              explain: `${a.name} is a noble metal with very low reactivity toward Oxygen, which is why silver and gold jewelry stay shiny!`
+            };
+          }
+          const oxMap = {
+            K:  ['4K(s) + O₂(g) → 2K₂O(s)', 'Potassium oxide', 'K₂O', 'Violet flame; white/yellowish solid oxide forms.'],
+            Na: ['4Na(s) + O₂(g) → 2Na₂O(s)', 'Sodium oxide', 'Na₂O', 'Bright golden-yellow flame; white oxide powder forms.'],
+            Ca: ['2Ca(s) + O₂(g) → 2CaO(s)', 'Calcium oxide', 'CaO', 'Brick-red glow; white quicklime (CaO) forms.'],
+            Mg: ['2Mg(s) + O₂(g) → 2MgO(s)', 'Magnesium oxide', 'MgO', 'Dazzling white light; white powdery Magnesium oxide forms.'],
+            Al: ['4Al(s) + 3O₂(g) → 2Al₂O₃(s)', 'Aluminium oxide', 'Al₂O₃', 'Forms a tough, protective clear/white Aluminium oxide layer.'],
+            Zn: ['2Zn(s) + O₂(g) → 2ZnO(s)', 'Zinc oxide', 'ZnO', 'Burns with a bluish-green flame; forms Zinc oxide (yellow hot, white cool).'],
+            Fe: ['3Fe(s) + 2O₂(g) → Fe₃O₄(s)', 'Iron(II,III) oxide', 'Fe₃O₄', 'Showers of bright orange sparks; black magnetic Iron oxide forms.'],
+            Pb: ['2Pb(s) + O₂(g) → 2PbO(s)', 'Lead(II) oxide', 'PbO', 'Forms yellowish Lead(II) oxide (litharge) when heated.'],
+            Cu: ['2Cu(s) + O₂(g) → 2CuO(s)', 'Copper(II) oxide', 'CuO', 'Reddish-brown Copper turns black as Copper(II) oxide coats the surface!'],
+            C:  ['C(s) + O₂(g) → CO₂(g)↑', 'Carbon dioxide', 'CO₂', 'Glows red-orange and turns completely into colorless Carbon dioxide gas.'],
+            S:  ['S(s) + O₂(g) → SO₂(g)↑', 'Sulfur dioxide', 'SO₂', 'Melts and burns with a vivid sky-blue flame, releasing pungent Sulfur dioxide gas.'],
+            P:  ['4P(s) + 5O₂(g) → P₄O₁₀(s)', 'Tetraphosphorus decoxide', 'P₄O₁₀', 'Bright yellow-white flame with dense white clouds of P₄O₁₀.']
+          };
+          if (oxMap[a.id]) {
+            const [eq, pName, pForm, obs] = oxMap[a.id];
+            const isGasP = a.id === 'C' || a.id === 'S';
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Oxidation / Combination Reaction',
+              equation: eq,
+              gas: isGasP ? `${pName} (${pForm})` : 'None (Oxygen is consumed)',
+              gasBadge: isGasP ? `Gas: ${pForm}` : 'Solid Oxide Formed',
+              gasColor: isGasP ? '#2dd4bf' : null,
+              products: [{ name: pName, formula: pForm, state: isGasP ? 'Gas (g)' : 'Solid oxide (s)' }],
+              solidTintAfter: a.id === 'Cu' || a.id === 'Fe' ? '#1e293b' : '#f8fafc',
+              flame: a.flame || '#fb923c',
+              tempLabel: 'Strongly Exothermic!',
+              tempColor: '#ef4444',
+              colorBeforeLabel: 'Colorless Oxygen gas',
+              colorAfterLabel: a.id === 'Cu' ? 'Black CuO coating on Copper' : `${pName} formed`,
+              observable: obs,
+              explain: `${a.name} combines with Oxygen gas during oxidation to form ${pName} (${pForm}).`
+            };
+          }
+        }
+
+        if (b.id === 'Cl2') {
+          if (a.kind === 'metal' && a.id !== 'Au') {
+            const v = a.id === 'Fe' ? 3 : a.val;
+            const saltF = makeSaltFormula(a.formula, v, 'Cl', 1);
+            const saltN = a.id === 'Fe' ? 'Iron(III) chloride' : `${a.name} chloride`;
+            const eq = v === 1
+              ? `2${a.formula}(s) + Cl₂(g) → 2${saltF}(s)`
+              : v === 2
+                ? `${a.formula}(s) + Cl₂(g) → ${saltF}(s)`
+                : `2${a.formula}(s) + 3Cl₂(g) → 2${saltF}(s)`;
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Synthesis (Metal + Non-metal)',
+              equation: eq,
+              gas: 'None (Greenish Chlorine gas is consumed)',
+              gasBadge: 'Ionic Solid Formed',
+              products: [{ name: saltN, formula: saltF, state: 'Ionic solid (s)' }],
+              colorAfter: 'rgba(226,232,240,0.06)',
+              colorBeforeLabel: 'Pale green Chlorine gas',
+              colorAfterLabel: `Green gas fades → ${saltN}`,
+              solidTintAfter: a.id === 'Fe' ? '#92400e' : (a.id === 'Cu' ? '#78350f' : '#f8fafc'),
+              flame: a.id === 'Na' || a.id === 'K' ? '#facc15' : null,
+              tempLabel: 'Exothermic',
+              tempColor: '#fb923c',
+              observable: `The pale yellow-green Chlorine gas fades as ${a.name} transfers electrons to Chlorine, forming solid ${saltN}.`,
+              explain: `${a.name} loses electrons while Chlorine atoms gain 1 electron each to form Cl⁻ ions, building the ionic crystal ${saltF}.`
+            };
+          }
+        }
+
+        if (a.kind === 'metal' && b.id === 'H2O') {
+          if (a.rank >= 12) {
+            const hydF = a.val === 1 ? `${a.formula}OH` : `${a.formula}(OH)₂`;
+            const eq = a.val === 1
+              ? `2${a.formula}(s) + 2H₂O(l) → 2${hydF}(aq) + H₂(g)↑`
+              : `${a.formula}(s) + 2H₂O(l) → ${hydF}(aq) + H₂(g)↑`;
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Active Metal + Cold Water',
+              equation: eq,
+              gas: 'Hydrogen gas (H₂)',
+              gasBadge: 'Gas: Hydrogen (H₂)',
+              gasColor: '#38bdf8',
+              products: [
+                { name: `${a.name} hydroxide`, formula: hydF, state: 'Alkaline solution (aq)' },
+                { name: 'Hydrogen', formula: 'H₂', state: 'Gas (g)' }
+              ],
+              phBefore: 7.0,
+              phAfter: 13.0,
+              colorAfter: a.id === 'Ca' ? 'rgba(241,245,249,0.42)' : 'rgba(226,232,240,0.09)',
+              colorBeforeLabel: 'Clear colourless water',
+              colorAfterLabel: a.id === 'Ca' ? 'Cloudy white Ca(OH)₂ suspension' : 'Clear colourless alkaline solution',
+              flame: a.id === 'K' ? '#d946ef' : (a.id === 'Na' ? '#facc15' : null),
+              tempLabel: 'Strongly Exothermic!',
+              tempColor: '#ef4444',
+              observable: `${a.name} fizzes rapidly releasing H₂ gas` + (a.id === 'K' ? ' and ignites with a lilac flame!' : (a.id === 'Ca' ? ', turning water cloudy white!' : ', leaving a clear colourless alkaline solution! (Check the Universal Indicator strip below for the Green → Purple pH shift.)')),
+              explain: `Group 1 and Calcium metals are reactive enough to split cold Water molecules, producing alkaline ${a.name} hydroxide and Hydrogen gas.`
+            };
+          }
+          if (a.rank >= 7) {
+            return {
+              ...baseRes,
+              category: 'Requires Steam (No Reaction in Cold Water)',
+              observable: `${a.name} shows virtually no reaction in cold water.`,
+              explain: `${a.name} is moderately reactive—it will not react briskly with cold water, though when strongly heated it reacts with STEAM (H₂O gas) to form ${a.name} oxide and H₂.`
+            };
+          }
+          return {
+            ...baseRes,
+            category: 'Unreactive With Water or Steam',
+            observable: `${a.name} does not react with cold water or steam.`,
+            explain: `${a.name} sits below Hydrogen in the reactivity series, so it cannot displace Hydrogen from water.`
+          };
+        }
+
+        if (a.kind === 'metal' && b.kind === 'salt') {
+          if (a.rank >= 12) {
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Water Preference Exception',
+              equation: `2${a.formula}(s) + 2H₂O(l) → 2${a.formula}OH(aq) + H₂(g)↑ (reacts with water first!)`,
+              gas: 'Hydrogen gas (H₂)',
+              gasBadge: 'Gas: H₂ (With Water)',
+              gasColor: '#38bdf8',
+              products: [
+                { name: `${a.name} hydroxide`, formula: `${a.formula}(OH)${a.val > 1 ? '₂' : ''}`, state: 'Alkaline (aq)' },
+                { name: 'Hydrogen', formula: 'H₂', state: 'Gas (g)' }
+              ],
+              phAfter: 12.0,
+              tempLabel: 'Exothermic',
+              tempColor: '#ef4444',
+              observable: `Instead of cleanly plating out the other metal, ${a.name} reacts violently with the water in the solution first!`,
+              explain: `Very reactive metals (K, Na, Ca) react directly with water before simple salt displacement, forming hydroxides and H₂ gas.`
+            };
+          }
+
+          if (a.rank <= b.rank) {
+            return {
+              ...baseRes,
+              category: 'Activity Series — No Displacement',
+              observable: `${a.name} cannot displace the metal in ${b.name}; the ${b.solName} stays unchanged.`,
+              explain: `${a.name} is LESS reactive than the metal ion already dissolved in ${b.name}, so no displacement occurs.`
+            };
+          }
+
+          const newSaltF = makeSaltFormula(a.formula, a.val, b.anion, b.anVal);
+          const newSaltN = `${a.name} ${b.anName}`;
+          const dispName = b.cat === 'Cu' ? 'Copper' : (b.cat === 'Fe' ? 'Iron' : (b.cat === 'Ag' ? 'Silver' : 'Lead'));
+          const dispCol  = b.cat === 'Cu' ? '#f97316' : (b.cat === 'Ag' ? '#f8fafc' : '#64748b');
+
+          let eq = '';
+          const c2Val = (b.cat === 'Ag') ? 1 : 2;
+          if (a.val === 2 && c2Val === 2 && b.anVal === 2) eq = `${a.formula}(s) + ${b.formula}(aq) → ${newSaltF}(aq) + ${b.cat}(s)`;
+          else if (a.val === 2 && c2Val === 1) eq = `${a.formula}(s) + 2${b.formula}(aq) → ${newSaltF}(aq) + 2${b.cat}(s)`;
+          else if (a.val === 2 && c2Val === 2 && b.anVal === 1) eq = `${a.formula}(s) + ${b.formula}(aq) → ${newSaltF}(aq) + ${b.cat}(s)`;
+          else if (a.val === 3 && c2Val === 2 && b.anVal === 2) eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+          else if (a.val === 3 && c2Val === 1) eq = `${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+          else eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
+
+          let afterCol = 'rgba(226,232,240,0.09)';
+          let afterLbl = 'Clear colourless solution';
+          if (a.id === 'Cu') { afterCol = 'rgba(14,165,233,0.62)'; afterLbl = 'Turns vivid Sky Blue (Cu²⁺)!'; }
+          else if (a.id === 'Fe') { afterCol = 'rgba(74,222,128,0.38)'; afterLbl = 'Turns Pale Green (Fe²⁺)!'; }
+
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Metal Displacement (Live Color Change!)',
+            equation: eq,
+            gas: 'None',
+            gasBadge: `Deposits ${dispName} (${b.cat})`,
+            products: [
+              { name: newSaltN, formula: newSaltF, state: 'Aqueous salt (aq)' },
+              { name: dispName, formula: b.cat, state: 'Deposited solid (s)' }
+            ],
+            colorAfter: afterCol,
+            colorAfterLabel: afterLbl,
+            solidTintAfter: dispCol,
+            precipitate: { color: dispCol, label: `${b.cat} deposit` },
+            tempLabel: 'Exothermic (Warm)',
+            tempColor: '#fb923c',
+            observable: `${b.solName} changes to ${afterLbl}, while solid ${dispName} coats the ${a.name}!`,
+            explain: `${a.name} is higher than ${dispName} in the reactivity series, so ${a.name} gives electrons to ${b.cat} ions and displaces ${dispName} out of solution.`
+          };
+        }
+
+        if ((a.kind === 'base' || a.kind === 'carb') && b.kind === 'salt') {
+          if (b.cat === 'Cu') {
+            const isCarb = a.kind === 'carb';
+            const pptF = isCarb ? 'CuCO₃' : 'Cu(OH)₂';
+            const pptN = isCarb ? 'Copper(II) carbonate' : 'Copper(II) hydroxide';
+            const pptCol = isCarb ? '#2dd4bf' : '#0284c7';
+            const catName = a.name.split(' ')[0];
+            const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'SO₄', 2);
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Double Displacement (Colored Precipitate!)',
+              equation: `${a.id === 'NaOH' || a.id === 'KOH' ? '2' : ''}${a.formula}(aq) + CuSO₄(aq) → ${pptF}(s)↓ + ${saltF}(aq)`,
+              gas: 'None',
+              gasBadge: `Precipitate: ${pptF}`,
+              products: [
+                { name: pptN, formula: pptF, state: isCarb ? 'Turquoise precipitate (s)' : 'Deep blue precipitate (s)' },
+                { name: `${catName} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
+              ],
+              colorAfter: 'rgba(226,232,240,0.12)',
+              colorAfterLabel: `${isCarb ? 'Turquoise' : 'Deep blue'} ${pptF} solid settles!`,
+              precipitate: { color: pptCol, label: `${pptF} precipitate` },
+              phBefore: b.phStart,
+              phAfter: 7.5,
+              tempLabel: 'Room temperature',
+              tempColor: '#38bdf8',
+              observable: `Instant ${isCarb ? 'turquoise-green' : 'royal-blue'} cloudy precipitate of ${pptN} forms and settles to the bottom!`,
+              explain: `Cu²⁺ ions lock onto ${isCarb ? 'CO₃²⁻' : 'OH⁻'} ions to form insoluble ${pptF}(s), pulling the blue color out of the liquid as a solid precipitate.`
+            };
+          }
+          if (b.cat === 'Fe' && a.kind === 'base') {
+            const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'SO₄', 2);
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Double Displacement (Precipitate)',
+              equation: `${a.oh === 1 ? '2' : ''}${a.formula}(aq) + FeSO₄(aq) → Fe(OH)₂(s)↓ + ${saltF}(aq)`,
+              gas: 'None',
+              gasBadge: 'Precipitate: Fe(OH)₂',
+              products: [
+                { name: 'Iron(II) hydroxide', formula: 'Fe(OH)₂', state: 'Dirty-green precipitate (s)' },
+                { name: `${a.name.split(' ')[0]} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
+              ],
+              colorAfter: 'rgba(226,232,240,0.12)',
+              colorAfterLabel: 'Dirty-green Fe(OH)₂ precipitate settles',
+              precipitate: { color: '#15803d', label: 'Fe(OH)₂ solid' },
+              observable: 'A gelatinous dirty-green solid of Iron(II) hydroxide appears immediately.',
+              explain: 'Fe²⁺ ions combine with hydroxide (OH⁻) ions to form insoluble Iron(II) hydroxide.'
+            };
+          }
+          if (b.cat === 'Ag' && a.kind === 'base') {
+            const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'NO₃', 1);
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Double Displacement (Oxide Precipitate)',
+              equation: `${a.oh === 1 ? '2' : ''}${a.formula}(aq) + 2AgNO₃(aq) → Ag₂O(s)↓ + 2${saltF}(aq) + H₂O(l)`,
+              gas: 'None',
+              gasBadge: 'Precipitate: Ag₂O',
+              products: [
+                { name: 'Silver(I) oxide', formula: 'Ag₂O', state: 'Dark brown precipitate (s)' },
+                { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' },
+                { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
+              ],
+              colorAfter: 'rgba(226,232,240,0.12)',
+              colorAfterLabel: 'Dark brown Ag₂O solid settles',
+              precipitate: { color: '#78350f', label: 'Ag₂O brown solid' },
+              observable: 'A muddy brown precipitate of Silver(I) oxide forms immediately.',
+              explain: 'Silver hydroxide is unstable and instantly converts into dark brown Silver(I) oxide and water.'
+            };
+          }
+          if (b.cat === 'Pb') {
+            const isCarb = a.kind === 'carb';
+            const pptF = isCarb ? 'PbCO₃' : 'Pb(OH)₂';
+            const saltF = makeSaltFormula(a.cat, a.cat === 'Ca' ? 2 : 1, 'NO₃', 1);
+            return {
+              ...baseRes,
+              occurs: true,
+              category: 'Double Displacement (White Precipitate)',
+              equation: `${a.oh === 1 || a.cat === 'Na' ? '2' : ''}${a.formula}(aq) + Pb(NO₃)₂(aq) → ${pptF}(s)↓ + 2${saltF}(aq)`.replace('2Na₂CO₃', 'Na₂CO₃'),
+              gas: 'None',
+              gasBadge: `Precipitate: ${pptF}`,
+              products: [
+                { name: `Lead(II) ${isCarb ? 'carbonate' : 'hydroxide'}`, formula: pptF, state: 'White precipitate (s)' },
+                { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' }
+              ],
+              colorAfter: 'rgba(241,245,249,0.34)',
+              colorAfterLabel: `Cloudy white ${pptF} precipitate settles`,
+              precipitate: { color: '#f8fafc', label: `${pptF} solid` },
+              observable: `Thick white ${pptF} precipitate drops out of the clear mixture.`,
+              explain: `Pb²⁺ ions react with ${isCarb ? 'carbonate' : 'hydroxide'} ions to form an insoluble white lead salt.`
+            };
+          }
+        }
+
+        if ((a.kind === 'base' || a.kind === 'carb') && b.id === 'H2O') {
+          const isBase = a.kind === 'base';
+          return {
+            ...baseRes,
+            occurs: true,
+            category: 'Dissolution (Aqueous Solution)',
+            equation: `${a.formula}(s) + H₂O(l) → ${a.formula}(aq) (alkaline solution)`,
+            gas: 'None',
+            gasBadge: 'Alkaline Solution',
+            products: [{ name: `Aqueous ${a.name}`, formula: `${a.formula}(aq)`, state: 'Alkaline (pH > 7)' }],
+            phBefore: 7.0,
+            phAfter: isBase ? 13.0 : (a.id === 'NaHCO3' ? 8.3 : 11.2),
+            colorBefore: 'rgba(226,232,240,0.08)',
+            colorAfter: 'rgba(226,232,240,0.09)',
+            colorBeforeLabel: 'Clear colourless water',
+            colorAfterLabel: a.id === 'CaCO3' ? 'Chalk settles in clear water' : 'Clear colourless alkaline solution',
+            tempLabel: isBase ? 'Exothermic (Dissolving)' : 'Minimal change',
+            tempColor: isBase ? '#fb923c' : '#38bdf8',
+            observable: a.id === 'CaCO3'
+              ? 'Calcium carbonate is practically insoluble in pure water (chalk settles at the bottom).'
+              : `${a.name} dissolves into a clear colourless alkaline solution—watch the Universal Indicator strip below turn Blue/Purple!`,
+            explain: a.id === 'CaCO3'
+              ? 'Calcium carbonate is nearly insoluble in neutral water (it needs acid or dissolved CO₂ to dissolve).'
+              : `${a.name} dissolves in water to raise the pH above 7 without changing the physical colour of the water.`
+          };
+        }
+
+        return {
+          ...baseRes,
+          explain: `No standard reaction occurs between ${a.name} and ${b.name} under normal room conditions. (If specialized extreme temperature/pressure conditions are used, further verification is required.)`
+        };
+      }
+
+      let currentRxn = null;
+      let progress = 0;
+      let isPlaying = false;
+      let speed = 1;
+      let lastTs = null;
+      let useIndicator = true;
+
+      const selA = document.getElementById('selA');
+      const selB = document.getElementById('selB');
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function initPhScaleBar() {
+        const bar = document.getElementById('phScaleBar');
+        bar.innerHTML = PH_SPECTRUM.map((c, idx) => `<span title="pH ${idx + 1}" style="background:${c};"></span>`).join('');
+      }
+
+      function populateDropdowns() {
+        const makeGroups = (list, target) => {
+          const groups = {};
+          list.forEach(item => {
+            if (!groups[item.group]) groups[item.group] = [];
+            groups[item.group].push(item);
+          });
+          target.innerHTML = '';
+          for (const [gName, items] of Object.entries(groups)) {
+            const og = document.createElement('optgroup');
+            og.label = gName;
+            items.forEach(it => {
+              const opt = document.createElement('option');
+              opt.value = it.id;
+              opt.textContent = `${it.name} (${it.formula})`;
+              og.appendChild(opt);
+            });
+            target.appendChild(og);
+          }
+        };
+        makeGroups(GROUP_A, selA);
+        makeGroups(GROUP_B, selB);
+        selA.value = 'Zn';
+        selB.value = 'HCl';
+      }
+
+      function runSelectedPair(autoPlay = true) {
+        currentRxn = evaluateReaction(selA.value, selB.value);
+
+        document.querySelectorAll('.presets-row .chip').forEach(c => {
+          c.classList.toggle('active', c.dataset.a === selA.value && c.dataset.b === selB.value);
+        });
+
+        document.getElementById('rxnTitle').textContent = currentRxn.title;
+        document.getElementById('balancedEq').textContent = currentRxn.equation;
+
+        document.getElementById('rxnBadges').innerHTML = `
+          <span class="badge ${currentRxn.occurs ? 'yes' : 'no'}">${currentRxn.occurs ? '✔ Reaction Occurs' : '✖ No Reaction'}</span>
+          <span class="badge gas">${currentRxn.gasBadge}</span>
+          <span class="badge">${currentRxn.category}</span>
+        `;
+
+        document.getElementById('reactantsList').innerHTML = currentRxn.reactants.map(r => `
+          <div class="compound-pill">
+            <div><div class="compound-name">${r.name}</div><div class="compound-state">${r.state}</div></div>
+            <div class="compound-formula">${r.formula}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('productsList').innerHTML = currentRxn.products.map(p => `
+          <div class="compound-pill">
+            <div><div class="compound-name">${p.name}</div><div class="compound-state">${p.state}</div></div>
+            <div class="compound-formula">${p.formula}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('infoType').textContent = currentRxn.category;
+        document.getElementById('infoGas').textContent = currentRxn.gas;
+        document.getElementById('infoObs').textContent = currentRxn.observable;
+        document.getElementById('infoExplain').textContent = currentRxn.explain;
+        document.getElementById('infoSafety').textContent = '⚠ Safety: ' + currentRxn.safety;
+
+        progress = 0;
+        document.getElementById('timeSlider').value = 0;
+        isPlaying = autoPlay;
+        updatePlayBtn();
+        updateSensors();
+        drawScene();
+      }
+
+      function parseRGBA(str) {
+        if (!str) return [226, 232, 240, 0.09];
+        if (str.startsWith('#')) {
+          const hex = str.slice(1);
+          return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16), 0.72];
+        }
+        const m = str.match(/[\d.]+/g);
+        return m ? m.map(Number) : [226, 232, 240, 0.09];
+      }
+
+      function mixRGBA(c1, c2, t) {
+        const a = parseRGBA(c1);
+        const b = parseRGBA(c2);
+        const lerp = (x, y) => x + (y - x) * t;
+        return `rgba(${Math.round(lerp(a[0], b[0]))}, ${Math.round(lerp(a[1], b[1]))}, ${Math.round(lerp(a[2], b[2]))}, ${lerp(a[3], b[3]).toFixed(2)})`;
+      }
+
+      function updateSensors() {
+        const r = currentRxn;
+        const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
+        const curPH = r.phBefore + (r.phAfter - r.phBefore) * t;
+
+        const actualLiquidCol = mixRGBA(r.colorBefore, r.colorAfter, t);
+        const indCol = phToColor(curPH);
+        const isGasPhase = r.b.kind === 'gas';
+        const phWord = curPH < 6.2 ? 'Acidic' : curPH > 7.8 ? 'Alkaline' : 'Neutral';
+
+        document.getElementById('swatchColor').style.background = actualLiquidCol;
+        document.getElementById('valColor').textContent = t < 0.45 ? r.colorBeforeLabel : r.colorAfterLabel;
+
+        document.getElementById('swatchPH').style.background = isGasPhase ? '#64748b' : indCol;
+        document.getElementById('valPH').textContent = isGasPhase
+          ? 'Gas-phase reaction'
+          : `pH ${curPH.toFixed(1)} (${phWord})`;
+
+        document.getElementById('phStripChip').style.background = isGasPhase ? '#64748b' : indCol;
+        document.getElementById('phStripText').textContent = isGasPhase
+          ? 'N/A (Dry gas-phase reaction)'
+          : `pH ${curPH.toFixed(1)} (${phWord})`;
+        const pct = Math.max(3, Math.min(97, ((curPH - 1) / 13) * 100));
+        document.getElementById('phPointer').style.left = `${isGasPhase ? 50 : pct}%`;
+        document.getElementById('phPointer').style.opacity = isGasPhase ? '0.25' : '1';
+
+        document.getElementById('swatchTemp').style.background = r.tempColor;
+        document.getElementById('valTemp').textContent = r.tempLabel;
+      }
+
+      function resizeCanvas() {
+        const box = document.getElementById('canvasBox');
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        if (!w || !h) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return true;
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function drawAtomBadge(x, y, label, col, r) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 2, x, y, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.35, col);
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#06101f';
+        ctx.font = `800 ${Math.max(9, Math.round(r * 0.62))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x, y);
+        ctx.restore();
+      }
+
+      function drawScene() {
+        const box = document.getElementById('canvasBox');
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        if (!w || !h) return;
+        if (canvas.width === 0) resizeCanvas();
+
+        ctx.clearRect(0, 0, w, h);
+        const r = currentRxn;
+        const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
+        const curPH = r.phBefore + (r.phAfter - r.phBefore) * t;
+
+        const phaseEl = document.getElementById('phaseLabel');
+        if (progress < 0.25) phaseEl.textContent = 'Stage 1: Reactants Ready';
+        else if (progress < 0.72) phaseEl.textContent = r.occurs ? 'Stage 2: Reacting & Forming Products' : 'Stage 2: Testing Reactivity';
+        else phaseEl.textContent = r.occurs ? 'Stage 3: Reaction Complete' : 'Stage 3: No Reaction Occurs';
+
+        const compact = w < 520;
+        const beakerCx = compact ? w * 0.28 : w * 0.26;
+        const beakerW = compact ? 112 : 146;
+        const beakerH = compact ? 156 : 185;
+        const beakerX = beakerCx - beakerW / 2;
+        const beakerY = (h - beakerH) / 2 + 12;
+
+        const liqCol = mixRGBA(r.colorBefore, r.colorAfter, t);
+
+        const liqTop = beakerY + beakerH * 0.28;
+        const liqH = beakerH * 0.72;
+        ctx.save();
+        roundRect(ctx, beakerX + 3, liqTop, beakerW - 6, liqH - 3, 10);
+        ctx.fillStyle = liqCol;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(beakerCx, liqTop, (beakerW - 10) / 2, 5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fill();
+
+        if (r.a.kind === 'metal' || r.a.id === 'CaCO3' || r.a.kind === 'nonmetal') {
+          const solidShrink = (r.occurs && r.b.id !== 'O2') ? (1 - t * 0.65) : 1;
+          const solidW = 36 * Math.max(0.35, solidShrink);
+          const solidH = 15 * Math.max(0.35, solidShrink);
+          const sCol = (r.occurs && t > 0.4 && r.solidTintAfter) ? r.solidTintAfter : r.a.col;
+          roundRect(ctx, beakerCx - solidW / 2, beakerY + beakerH - solidH - 8, solidW, solidH, 4);
+          ctx.fillStyle = sCol;
+          ctx.fill();
+        }
+
+        if (r.precipitate && t > 0.15) {
+          const pAlpha = Math.min(0.95, (t - 0.15) * 1.4);
+          ctx.globalAlpha = pAlpha;
+          roundRect(ctx, beakerX + 10, beakerY + beakerH - 18, beakerW - 20, 12, 5);
+          ctx.fillStyle = r.precipitate.color;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        if (r.flame && progress > 0.2 && progress < 0.92) {
+          const fAlpha = Math.sin(((progress - 0.2) / 0.72) * Math.PI);
+          const fg = ctx.createRadialGradient(beakerCx, liqTop + 18, 4, beakerCx, liqTop + 18, 52);
+          fg.addColorStop(0, r.flame);
+          fg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.globalAlpha = fAlpha * 0.85;
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(beakerCx, liqTop + 18, 52, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        if (r.gasColor && progress > 0.18) {
+          for (let i = 0; i < 9; i++) {
+            const cycle = (progress * 2.4 + i * 0.13) % 1;
+            const bx = beakerCx + Math.sin(i * 2.3 + progress * 6) * (beakerW * 0.3);
+            const by = beakerY + beakerH - 14 - cycle * (beakerH + 22);
+            ctx.beginPath();
+            ctx.arc(bx, by, 3.2 + (i % 2) * 1.5, 0, Math.PI * 2);
+            ctx.strokeStyle = r.gasColor;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(beakerX - 6, beakerY);
+        ctx.lineTo(beakerX, beakerY + 8);
+        ctx.lineTo(beakerX, beakerY + beakerH - 10);
+        ctx.quadraticCurveTo(beakerX, beakerY + beakerH, beakerX + 10, beakerY + beakerH);
+        ctx.lineTo(beakerX + beakerW - 10, beakerY + beakerH);
+        ctx.quadraticCurveTo(beakerX + beakerW, beakerY + beakerH, beakerX + beakerW, beakerY + beakerH - 10);
+        ctx.lineTo(beakerX + beakerW, beakerY + 8);
+        ctx.lineTo(beakerX + beakerW + 6, beakerY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 11.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Actual Solution Beaker', beakerCx, beakerY + beakerH + 18);
+        ctx.restore();
+
+        if (useIndicator && r.b.kind !== 'gas') {
+          const indCol = phToColor(curPH);
+          const stripW = 14;
+          const stripH = 68;
+          const sx = Math.max(10, beakerX - 28);
+          const sy = beakerY + 42;
+          ctx.save();
+          roundRect(ctx, sx, sy, stripW, stripH, 4);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          roundRect(ctx, sx + 1, sy + stripH - 28, stripW - 2, 27, 3);
+          ctx.fillStyle = indCol;
+          ctx.fill();
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '700 9.5px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('pH', sx + stripW / 2, sy - 14);
+          ctx.fillText(curPH.toFixed(1), sx + stripW / 2, sy - 4);
+          ctx.restore();
+        }
+
+        const molCx = compact ? w * 0.71 : w * 0.68;
+        const molCy = h * 0.50;
+        const atomR = compact ? 16 : 21;
+        const spread = compact ? 44 : 68;
+
+        ctx.save();
+        const topTxt = r.occurs
+          ? (r.gasColor ? `Releasing ${r.gasBadge.replace('Gas: ', '')}` : r.category)
+          : 'No Electron Transfer / No Reaction';
+        ctx.font = `700 ${compact ? 10.5 : 12}px Inter, sans-serif`;
+        const tw = Math.min(w * 0.55, ctx.measureText(topTxt).width + 24);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = r.occurs ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.45)';
+        roundRect(ctx, molCx - tw / 2, 16, tw, 24, 12);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = r.occurs ? '#7dd3fc' : '#fde68a';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(topTxt, molCx, 28);
+        ctx.restore();
+
+        if (progress < 0.5) {
+          const approach = Math.sin((progress / 0.5) * (Math.PI / 2));
+          const dx = r.occurs ? spread * (1 - approach * 0.58) : spread * (1 - Math.sin((progress / 0.5) * Math.PI) * 0.35);
+          drawAtomBadge(molCx - dx, molCy, r.a.formula.slice(0, 6), r.a.col, atomR);
+          drawAtomBadge(molCx + dx, molCy, r.b.formula.slice(0, 6), r.b.kind === 'gas' ? '#38bdf8' : '#22c55e', atomR);
+
+          if (r.occurs && progress > 0.3) {
+            ctx.save();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '800 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ Reacting...', molCx, molCy - atomR - 16);
+            ctx.restore();
+          }
+        } else {
+          const sep = Math.min(1, (progress - 0.5) / 0.45);
+          const pCount = r.products.length;
+          const pSpread = compact ? 42 : 66;
+          r.products.forEach((prod, idx) => {
+            const offset = pCount === 1 ? 0 : (-pSpread + (2 * pSpread * idx) / (pCount - 1)) * sep;
+            const py = (prod.formula === 'H₂' || prod.formula === 'CO₂' || prod.formula === 'NO')
+              ? molCy - 36 * sep
+              : molCy + (idx === 1 && pCount > 1 ? 10 : 0);
+            const pCol = !r.occurs ? '#fbbf24' : (idx === 0 ? '#38bdf8' : (prod.formula === 'H₂O' ? '#60a5fa' : '#2dd4bf'));
+            drawAtomBadge(molCx + offset, py, prod.formula.slice(0, 8), pCol, atomR);
+          });
+        }
+
+        ctx.save();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 ${compact ? 10.5 : 12}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(r.occurs ? 'Products Formed' : 'Reactants Unchanged', molCx, h - 22);
+        ctx.restore();
+      }
+
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (isPlaying) {
+          if (canvas.width === 0) resizeCanvas();
+          progress += dt * 0.28 * speed;
+          if (progress >= 1) {
+            progress = 1;
+            isPlaying = false;
+            updatePlayBtn();
+          }
+          document.getElementById('timeSlider').value = Math.round(progress * 100);
+          updateSensors();
+          drawScene();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function updatePlayBtn() {
+        document.getElementById('btnPlayPause').textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+      }
+
+      selA.onchange = () => runSelectedPair(true);
+      selB.onchange = () => runSelectedPair(true);
+
+      document.querySelectorAll('.presets-row .chip').forEach(btn => {
+        btn.onclick = () => {
+          selA.value = btn.dataset.a;
+          selB.value = btn.dataset.b;
+          runSelectedPair(true);
+        };
+      });
+
+      document.getElementById('chkIndicator').onchange = e => {
+        useIndicator = e.target.checked;
+        updateSensors();
+        drawScene();
+      };
+
+      document.getElementById('btnPlayPause').onclick = () => {
+        if (progress >= 1) progress = 0;
+        isPlaying = !isPlaying;
+        updatePlayBtn();
+      };
+
+      document.getElementById('btnReplay').onclick = () => {
+        progress = 0;
+        isPlaying = true;
+        updatePlayBtn();
+      };
+
+      document.getElementById('btnReset').onclick = () => {
+        progress = 0;
+        isPlaying = false;
+        document.getElementById('timeSlider').value = 0;
+        updatePlayBtn();
+        updateSensors();
+        drawScene();
+      };
+
+      document.getElementById('timeSlider').oninput = e => {
+        isPlaying = false;
+        updatePlayBtn();
+        progress = parseInt(e.target.value, 10) / 100;
+        updateSensors();
+        drawScene();
+      };
+
+      document.getElementById('speedSelect').onchange = e => {
+        speed = parseFloat(e.target.value);
+      };
+
+      const QUIZ = {
+        beginner: [
+          { q: 'Which gas is released when Zinc reacts with dilute Hydrochloric acid?', opts: ['Oxygen (O₂)', 'Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Chlorine (Cl₂)'], ans: 1, exp: 'Zn + 2HCl → ZnCl₂ + H₂(g). Zinc is above Hydrogen in the reactivity series.' },
+          { q: 'What color does Universal Indicator turn when an acid and base neutralize at pH 7?', opts: ['Red', 'Emerald Green', 'Purple', 'Black'], ans: 1, exp: 'Neutral pH 7 turns Universal Indicator emerald green, even though the salt solution itself stays colourless.' },
+          { q: 'What happens when Copper is placed into dilute Hydrochloric acid?', opts: ['Hydrogen gas bubbles out', 'No reaction occurs', 'Solution turns purple', 'Copper melts'], ans: 1, exp: 'Copper sits below Hydrogen in the reactivity series, so it does not react with dilute HCl.' },
+          { q: 'Which gas turns limewater milky when Calcium carbonate reacts with Hydrochloric acid?', opts: ['Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Nitrogen (N₂)', 'Oxygen (O₂)'], ans: 1, exp: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂(g).' }
+        ],
+        intermediate: [
+          { q: 'When Iron reacts with bright blue Copper(II) sulfate solution, what color does the solution turn?', opts: ['Bright red', 'Pale green (Fe²⁺)', 'Deep purple', 'Stays dark blue'], ans: 1, exp: 'Fe + CuSO₄ → FeSO₄ + Cu. Iron(II) sulfate makes the solution pale green while reddish Copper deposits!' },
+          { q: 'What happens when Copper reacts with Nitric acid (HNO₃)?', opts: ['No reaction occurs', 'Produces Hydrogen gas (H₂)', 'Produces Nitrogen oxide gas (NO/NO₂) & blue Cu(NO₃)₂', 'Turns into Gold'], ans: 2, exp: 'Nitric acid is an oxidizing acid, so it oxidizes Copper into sky-blue Cu(NO₃)₂ and nitrogen oxides instead of H₂.' },
+          { q: 'What color precipitate forms when Sodium hydroxide (NaOH) is added to Copper(II) sulfate?', opts: ['Deep blue Cu(OH)₂', 'Bright yellow', 'No precipitate', 'Red'], ans: 0, exp: '2NaOH + CuSO₄ → Cu(OH)₂(s)↓ + Na₂SO₄. Copper(II) hydroxide is a classic deep-blue precipitate.' }
+        ],
+        advanced: [
+          { q: 'Why does Lead quickly stop reacting with cold dilute HCl or H₂SO₄?', opts: ['Lead is below Gold', 'An insoluble PbCl₂ or PbSO₄ crust coats the Lead', 'Lead turns into gas', 'Acid evaporates instantly'], ans: 1, exp: 'Lead forms an insoluble protective salt layer (PbCl₂ / PbSO₄) on its surface, blocking further acid contact.' },
+          { q: 'Which balanced equation is correct for Aluminium + dilute Sulfuric acid?', opts: ['Al + H₂SO₄ → AlSO₄ + H₂', '2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂', '2Al + H₂SO₄ → Al₂SO₄ + H₂', 'Al + 3H₂SO₄ → Al(SO₄)₃ + 3H₂'], ans: 1, exp: 'Aluminium has a +3 charge (Al³⁺) and sulfate has -2 (SO₄²⁻), giving Al₂(SO₄)₃ and 3H₂.' },
+          { q: 'What happens when Copper wire sits in clear Silver nitrate (AgNO₃) solution?', opts: ['Solution stays clear', 'Solution turns sky-blue & Silver crystals grow', 'Hydrogen gas bubbles out', 'Yellow precipitate forms'], ans: 1, exp: 'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag. Copper displaces Silver and forms blue Cu²⁺ ions!' }
+        ]
+      };
+
+      let qDiff = 'beginner', qIdx = 0, qScore = 0, qStreak = 0, qDone = false;
+
+      function loadQuiz() {
+        qDone = false;
+        const list = QUIZ[qDiff];
+        const item = list[qIdx % list.length];
+        document.getElementById('quizQuestion').textContent = item.q;
+        const exp = document.getElementById('quizExplain');
+        exp.classList.add('hidden');
+        const box = document.getElementById('quizOptions');
+        box.innerHTML = '';
+        item.opts.forEach((txt, i) => {
+          const b = document.createElement('button');
+          b.className = 'q-opt';
+          b.textContent = txt;
+          b.onclick = () => {
+            if (qDone) return;
+            qDone = true;
+            const all = box.querySelectorAll('.q-opt');
+            all.forEach(x => x.disabled = true);
+            if (i === item.ans) {
+              b.classList.add('correct');
+              qScore += qDiff === 'beginner' ? 10 : (qDiff === 'intermediate' ? 15 : 20);
+              qStreak += 1;
+            } else {
+              b.classList.add('wrong');
+              all[item.ans].classList.add('correct');
+              qStreak = 0;
+            }
+            document.getElementById('qScore').textContent = qScore;
+            document.getElementById('qStreak').textContent = qStreak;
+            exp.textContent = (i === item.ans ? '✔ Correct! ' : '✖ Not quite. ') + item.exp;
+            exp.classList.remove('hidden');
+          };
+          box.appendChild(b);
+        });
+      }
+
+      document.querySelectorAll('#diffBtns .chip').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('#diffBtns .chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          qDiff = btn.dataset.diff;
+          qIdx = 0;
+          loadQuiz();
+        };
+      });
+      document.getElementById('btnNextQuiz').onclick = () => { qIdx += 1; loadQuiz(); };
+
+      document.getElementById('tabSim').onclick = () => {
+        document.getElementById('tabSim').classList.add('active');
+        document.getElementById('tabLearn').classList.remove('active');
+        document.getElementById('simView').classList.remove('hidden');
+        document.getElementById('learnView').classList.add('hidden');
+        resizeCanvas();
+        drawScene();
+      };
+      document.getElementById('tabLearn').onclick = () => {
+        document.getElementById('tabLearn').classList.add('active');
+        document.getElementById('tabSim').classList.remove('active');
+        document.getElementById('learnView').classList.remove('hidden');
+        document.getElementById('simView').classList.add('hidden');
+      };
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('pageReaction').classList.contains('hidden')) {
+          resizeCanvas();
+          drawScene();
+        }
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          if (!document.getElementById('pageReaction').classList.contains('hidden')) {
+            resizeCanvas();
+            drawScene();
+          }
+        }).observe(document.getElementById('canvasBox'));
+      }
+
+      initPhScaleBar();
+      populateDropdowns();
+      loadQuiz();
+      runSelectedPair(false);
+      requestAnimationFrame(tick);
+
+      return {
+        onShow() {
+          resizeCanvas();
+          updateSensors();
+          drawScene();
+          if (progress === 0) {
+            isPlaying = true;
+            updatePlayBtn();
+          }
+        },
+        onHide() {
+          isPlaying = false;
+          updatePlayBtn();
+        }
+      };
+    })();
+
+    // =========================================================
+    // UNIFIED PAGE SWITCHER (NO RELOAD, NO IFRAME, SAME URL)
+    // =========================================================
+    const navPeriodicBtn = document.getElementById('navPeriodicBtn');
+    const navReactionBtn = document.getElementById('navReactionBtn');
+    const pagePeriodic = document.getElementById('pagePeriodic');
+    const pageReaction = document.getElementById('pageReaction');
+
+    function showPage(which) {
+      if (which === 'periodic') {
+        ReactionStudioApp.onHide();
+        pageReaction.classList.add('hidden');
+        pagePeriodic.classList.remove('hidden');
+        navPeriodicBtn.classList.add('active');
+        navReactionBtn.classList.remove('active');
+      } else {
+        PeriodicTableApp.onHide();
+        pagePeriodic.classList.add('hidden');
+        pageReaction.classList.remove('hidden');
+        navReactionBtn.classList.add('active');
+        navPeriodicBtn.classList.remove('active');
+        ReactionStudioApp.onShow();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    navPeriodicBtn.onclick = () => showPage('periodic');
+    navReactionBtn.onclick = () => showPage('reaction');
+  </script>
+</body>
+</html>
+
