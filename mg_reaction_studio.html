@@ -320,97 +320,12 @@
       font-weight: 700;
     }
 
-    /* Dedicated Universal Indicator pH Strip */
-    .ph-strip-card {
-      margin-top: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .ph-strip-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .ph-strip-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 800;
-    }
-
-    .ph-strip-status {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .ph-paper-chip {
-      display: inline-block;
-      width: 18px;
-      height: 12px;
-      border-radius: 3px;
-      border: 1px solid rgba(255,255,255,0.5);
-    }
-
-    .ph-scale-wrap {
-      position: relative;
-      padding-top: 4px;
-    }
-
-    .ph-scale-bar {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      height: 14px;
-      border-radius: 7px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.2);
-    }
-
-    .ph-scale-bar span {
-      display: block;
-      height: 100%;
-    }
-
-    .ph-pointer {
-      position: absolute;
-      top: 0;
-      width: 10px;
-      height: 22px;
-      transform: translateX(-50%);
-      border: 2px solid #ffffff;
-      border-radius: 4px;
-      background: rgba(15, 23, 42, 0.45);
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.75);
-      transition: left 0.12s linear;
-      pointer-events: none;
-    }
-
-    .ph-scale-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 5px;
-      font-weight: 600;
-    }
-
     /* Live Color & Sensor Strip */
     .sensor-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     @media (max-width: 520px) {
       .sensor-strip { grid-template-columns: 1fr; }
@@ -559,7 +474,7 @@
         <div class="brand-icon">Rx</div>
         <div>
           <h1>Chemistry Reaction Studio</h1>
-          <p>Select Any Element / Acid / Base • Live Solution Color &amp; pH Indicator Strip</p>
+          <p>Select Any Element / Acid / Base • Live Color Change &amp; Molecular Lab</p>
         </div>
       </div>
 
@@ -619,8 +534,8 @@
             <div class="stage-head">
               <span class="phase-txt" id="phaseLabel">Stage 1: Reactants Ready</span>
               <label class="indicator-toggle">
-                <input type="checkbox" id="chkIndicator" checked />
-                <span>Show pH Paper on Stage</span>
+                <input type="checkbox" id="chkIndicator" />
+                <span>Universal Indicator (pH Color)</span>
               </label>
             </div>
             <div class="canvas-box" id="canvasBox">
@@ -642,40 +557,20 @@
             </div>
           </div>
 
-          <!-- Dedicated Universal Indicator Strip -->
-          <div class="ph-strip-card">
-            <div class="ph-strip-head">
-              <span class="ph-strip-title">Universal Indicator Strip (Separate from Beaker Solution)</span>
-              <span class="ph-strip-status">
-                <span class="ph-paper-chip" id="phStripChip"></span>
-                <span id="phStripText">pH 1.2 (Acidic)</span>
-              </span>
-            </div>
-            <div class="ph-scale-wrap">
-              <div class="ph-scale-bar" id="phScaleBar"></div>
-              <div class="ph-pointer" id="phPointer" style="left:8%;"></div>
-            </div>
-            <div class="ph-scale-labels">
-              <span>1 Acidic</span>
-              <span>7 Neutral</span>
-              <span>14 Alkaline</span>
-            </div>
-          </div>
-
           <!-- Live Color & Sensor Strip -->
           <div class="sensor-strip">
             <div class="sensor-card">
               <div class="color-swatch" id="swatchColor"></div>
               <div>
-                <div class="sensor-lbl">Actual Solution</div>
-                <div class="sensor-val" id="valColor">Clear colourless solution</div>
+                <div class="sensor-lbl">Live Appearance</div>
+                <div class="sensor-val" id="valColor">Clear solution</div>
               </div>
             </div>
             <div class="sensor-card">
               <div class="color-swatch" id="swatchPH"></div>
               <div>
-                <div class="sensor-lbl">pH &amp; Indicator</div>
-                <div class="sensor-val" id="valPH">pH 1.2 (Acidic)</div>
+                <div class="sensor-lbl">pH / Medium</div>
+                <div class="sensor-val" id="valPH">pH ~1.0 (Acidic)</div>
               </div>
             </div>
             <div class="sensor-card">
@@ -740,7 +635,7 @@
           </div>
           <div class="concept-card">
             <h3>4. Universal Indicator</h3>
-            <p>Turns <strong>Red/Orange</strong> in acids (pH &lt; 6), <strong>Emerald Green</strong> when neutralized (pH 7), and <strong>Blue/Purple</strong> in alkaline bases (pH &gt; 8)—while colourless solutions themselves remain clear in the beaker.</p>
+            <p>Turns <strong>Red/Orange</strong> in acids (pH &lt; 6), <strong>Emerald Green</strong> when neutralized (pH 7), and <strong>Blue/Purple</strong> in alkaline bases (pH &gt; 8).</p>
           </div>
         </div>
       </div>
@@ -801,19 +696,19 @@
     ];
 
     const GROUP_B = [
-      { id:'HCl',      group:'Acids',          kind:'acid',  name:'Hydrochloric acid',   formula:'HCl',      anion:'Cl',     anName:'chloride', anVal:1, phStart:1.2, col:'rgba(226,232,240,0.09)', state:'Dilute acid (aq)' },
-      { id:'H2SO4',    group:'Acids',          kind:'acid',  name:'Sulfuric acid',       formula:'H₂SO₄',    anion:'SO₄',    anName:'sulfate',  anVal:2, phStart:1.0, col:'rgba(226,232,240,0.09)', state:'Dilute acid (aq)' },
-      { id:'HNO3',     group:'Acids',          kind:'acid',  name:'Nitric acid',         formula:'HNO₃',     anion:'NO₃',    anName:'nitrate',  anVal:1, phStart:1.1, oxidizing:true, col:'rgba(254,249,195,0.11)', state:'Oxidizing acid (aq)' },
-      { id:'CH3COOH',  group:'Acids',          kind:'acid',  name:'Acetic acid',         formula:'CH₃COOH',  anion:'CH₃COO', anName:'acetate',  anVal:1, phStart:2.9, col:'rgba(226,232,240,0.09)', state:'Weak acid (aq)' },
+      { id:'HCl',      group:'Acids',          kind:'acid',  name:'Hydrochloric acid',   formula:'HCl',      anion:'Cl',     anName:'chloride', anVal:1, phStart:1.2, col:'rgba(226,232,240,0.22)', state:'Dilute acid (aq)' },
+      { id:'H2SO4',    group:'Acids',          kind:'acid',  name:'Sulfuric acid',       formula:'H₂SO₄',    anion:'SO₄',    anName:'sulfate',  anVal:2, phStart:1.0, col:'rgba(226,232,240,0.22)', state:'Dilute acid (aq)' },
+      { id:'HNO3',     group:'Acids',          kind:'acid',  name:'Nitric acid',         formula:'HNO₃',     anion:'NO₃',    anName:'nitrate',  anVal:1, phStart:1.1, oxidizing:true, col:'rgba(254,249,195,0.24)', state:'Oxidizing acid (aq)' },
+      { id:'CH3COOH',  group:'Acids',          kind:'acid',  name:'Acetic acid',         formula:'CH₃COOH',  anion:'CH₃COO', anName:'acetate',  anVal:1, phStart:2.9, col:'rgba(226,232,240,0.20)', state:'Weak acid (aq)' },
 
-      { id:'O2',       group:'Gases & Water',  kind:'gas',   name:'Oxygen gas',          formula:'O₂',       col:'rgba(226,232,240,0.05)', state:'Colourless gas (g)' },
+      { id:'O2',       group:'Gases & Water',  kind:'gas',   name:'Oxygen gas',          formula:'O₂',       col:'rgba(56,189,248,0.14)', state:'Gas (g)' },
       { id:'Cl2',      group:'Gases & Water',  kind:'gas',   name:'Chlorine gas',        formula:'Cl₂',      col:'rgba(163,230,53,0.28)', state:'Pale yellow-green gas (g)' },
-      { id:'H2O',      group:'Gases & Water',  kind:'water', name:'Water',               formula:'H₂O',      phStart:7.0, col:'rgba(226,232,240,0.08)', state:'Clear colourless liquid (l)' },
+      { id:'H2O',      group:'Gases & Water',  kind:'water', name:'Water',               formula:'H₂O',      phStart:7.0, col:'rgba(56,189,248,0.22)', state:'Liquid (l)' },
 
       { id:'CuSO4',    group:'Salt Solutions', kind:'salt',  name:'Copper(II) sulfate',  formula:'CuSO₄',    cat:'Cu', rank:4, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.0, col:'rgba(14,165,233,0.58)', solName:'Bright blue solution', state:'Blue solution (aq)' },
       { id:'FeSO4',    group:'Salt Solutions', kind:'salt',  name:'Iron(II) sulfate',    formula:'FeSO₄',    cat:'Fe', rank:7, anion:'SO₄', anName:'sulfate', anVal:2, phStart:5.2, col:'rgba(74,222,128,0.34)', solName:'Pale green solution', state:'Pale green solution (aq)' },
-      { id:'AgNO3',    group:'Salt Solutions', kind:'salt',  name:'Silver nitrate',      formula:'AgNO₃',    cat:'Ag', rank:2, anion:'NO₃', anName:'nitrate', anVal:1, phStart:6.0, col:'rgba(226,232,240,0.09)', solName:'Clear colourless solution', state:'Clear solution (aq)' },
-      { id:'PbNO3_2',  group:'Salt Solutions', kind:'salt',  name:'Lead(II) nitrate',    formula:'Pb(NO₃)₂', cat:'Pb', rank:6, anion:'NO₃', anName:'nitrate', anVal:1, phStart:5.5, col:'rgba(226,232,240,0.09)', solName:'Clear colourless solution', state:'Clear solution (aq)' }
+      { id:'AgNO3',    group:'Salt Solutions', kind:'salt',  name:'Silver nitrate',      formula:'AgNO₃',    cat:'Ag', rank:2, anion:'NO₃', anName:'nitrate', anVal:1, phStart:6.0, col:'rgba(226,232,240,0.22)', solName:'Clear colorless solution', state:'Clear solution (aq)' },
+      { id:'PbNO3_2',  group:'Salt Solutions', kind:'salt',  name:'Lead(II) nitrate',    formula:'Pb(NO₃)₂', cat:'Pb', rank:6, anion:'NO₃', anName:'nitrate', anVal:1, phStart:5.5, col:'rgba(226,232,240,0.22)', solName:'Clear colorless solution', state:'Clear solution (aq)' }
     ];
 
     const SUB = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
@@ -829,11 +724,6 @@
       const right = aCnt > 1 ? (poly ? `(${anion})${toSub(aCnt)}` : `${anion}${toSub(aCnt)}`) : anion;
       return left + right;
     }
-
-    const PH_SPECTRUM = [
-      '#dc2626', '#ef4444', '#f97316', '#fb923c', '#eab308', '#84cc16', '#22c55e',
-      '#10b981', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1', '#8b5cf6', '#a855f7'
-    ];
 
     function phToColor(ph) {
       if (ph <= 2.5) return '#ef4444';
@@ -871,8 +761,8 @@
         ],
         colorBefore: b.col,
         colorAfter: b.col,
-        colorBeforeLabel: b.solName || (b.kind === 'gas' ? b.state : 'Clear colourless solution'),
-        colorAfterLabel: b.solName || (b.kind === 'gas' ? 'Unchanged' : 'Clear colourless (Unchanged)'),
+        colorBeforeLabel: b.solName || (b.kind === 'gas' ? b.state : 'Clear medium'),
+        colorAfterLabel: b.solName || 'Unchanged',
         phBefore: b.phStart || 7.0,
         phAfter: b.phStart || 7.0,
         tempLabel: 'No temperature change',
@@ -910,8 +800,8 @@
                 { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas → brown NO₂ in air (g)' },
                 { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
               ],
-              colorAfter: a.id === 'Fe' ? 'rgba(234,179,8,0.42)' : 'rgba(226,232,240,0.10)',
-              colorAfterLabel: a.id === 'Fe' ? 'Yellow-amber Fe³⁺ solution' : 'Clear colourless solution (passivates if conc.)',
+              colorAfter: a.id === 'Fe' ? 'rgba(234,179,8,0.42)' : 'rgba(226,232,240,0.28)',
+              colorAfterLabel: a.id === 'Fe' ? 'Yellow-amber Fe³⁺ solution' : 'Clear solution (passivates if conc.)',
               phAfter: 2.0,
               tempLabel: 'Exothermic (Warm)',
               tempColor: '#fb923c',
@@ -938,14 +828,14 @@
                 { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
                 { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
               ],
-              colorAfter: a.id === 'Cu' ? 'rgba(14,165,233,0.62)' : 'rgba(226,232,240,0.10)',
-              colorAfterLabel: a.id === 'Cu' ? 'Deep sky-blue Cu(NO₃)₂ solution' : 'Clear colourless AgNO₃ solution',
+              colorAfter: a.id === 'Cu' ? 'rgba(14,165,233,0.62)' : 'rgba(226,232,240,0.28)',
+              colorAfterLabel: a.id === 'Cu' ? 'Deep sky-blue Cu(NO₃)₂ solution' : 'Clear AgNO₃ solution',
               phAfter: 2.2,
               tempLabel: 'Exothermic (Warm)',
               tempColor: '#f97316',
               observable: a.id === 'Cu'
-                ? 'The colourless acid turns vivid sky-blue as Copper(II) nitrate forms, accompanied by brown NO₂ fumes in air!'
-                : 'Silver dissolves into a clear colourless solution while brown nitrogen oxide fumes appear in air.',
+                ? 'The colorless acid turns vivid sky-blue as Copper(II) nitrate forms, accompanied by brown NO₂ fumes in air!'
+                : 'Silver dissolves into a clear solution while brown nitrogen oxide fumes appear in air.',
               explain: 'Even though Copper and Silver cannot displace H₂ from dilute HCl, Nitric acid is an oxidizing acid that directly oxidizes Cu and Ag into their nitrate salts while forming NO/NO₂ gas and Water.'
             };
           }
@@ -965,12 +855,12 @@
               { name: 'Nitrogen monoxide', formula: 'NO', state: 'Gas (g)' },
               { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
             ],
-            colorAfter: 'rgba(226,232,240,0.10)',
-            colorAfterLabel: 'Clear colourless nitrate solution',
+            colorAfter: 'rgba(226,232,240,0.3)',
+            colorAfterLabel: 'Clear colorless nitrate solution',
             phAfter: 2.8,
             tempLabel: 'Exothermic (Hot)',
             tempColor: '#ef4444',
-            observable: 'Rapid bubbling with brown fumes above the solution as the metal dissolves into a clear colourless liquid.',
+            observable: 'Rapid bubbling with brown fumes above the solution as the metal dissolves.',
             explain: 'Because Nitric acid is an oxidizing agent, H⁺ ions are normally reduced to water and nitrogen oxides rather than H₂ gas (except with Mg/Mn in ultra-dilute cold HNO₃).'
           };
         }
@@ -1001,8 +891,8 @@
               { name: 'Hydrogen (trace)', formula: 'H₂', state: 'Stops quickly (g)' }
             ],
             precipitate: { color: '#f8fafc', label: `${coat} coating` },
-            colorAfter: 'rgba(226,232,240,0.24)',
-            colorAfterLabel: `Slightly cloudy white ${coat} layer on Lead`,
+            colorAfter: 'rgba(226,232,240,0.34)',
+            colorAfterLabel: `Cloudy white ${coat} layer on Lead`,
             phAfter: b.phStart + 0.3,
             tempLabel: 'Minimal heat',
             tempColor: '#94a3b8',
@@ -1025,8 +915,8 @@
         }
 
         const isViolent = a.rank >= 12;
-        const afterCol = a.id === 'Fe' ? 'rgba(74,222,128,0.34)' : 'rgba(226,232,240,0.09)';
-        const afterLbl = a.id === 'Fe' ? 'Pale green Fe²⁺ solution + H₂ bubbles' : 'Clear colourless salt solution + H₂ bubbles';
+        const afterCol = a.id === 'Fe' ? 'rgba(74,222,128,0.34)' : 'rgba(226,232,240,0.25)';
+        const afterLbl = a.id === 'Fe' ? 'Pale green Fe²⁺ solution + H₂ bubbles' : 'Clear salt solution + H₂ bubbles';
 
         return {
           ...baseRes,
@@ -1046,7 +936,7 @@
           tempLabel: isViolent ? 'Highly Exothermic!' : 'Exothermic (Warm)',
           tempColor: isViolent ? '#ef4444' : '#fb923c',
           flame: isViolent ? a.flame : null,
-          observable: (isViolent ? 'Extremely rapid fizzing and intense heat! ' : 'Steady stream of colorless Hydrogen gas bubbles rises as the metal dissolves. ') + (a.id === 'Fe' ? 'Solution turns pale green (Fe²⁺).' : 'Solution remains colourless.'),
+          observable: (isViolent ? 'Extremely rapid fizzing and intense heat! ' : 'Steady stream of colorless Hydrogen gas bubbles rises as the metal dissolves. ') + (a.id === 'Fe' ? 'Solution turns pale green (Fe²⁺).' : ''),
           explain: `${a.name} is above Hydrogen in the reactivity series, so it transfers electrons to H⁺ ions to form Hydrogen gas (H₂) and ${saltName} (${saltF}).` + (a.id === 'Al' ? ' (Note: Aluminium has a thin Al₂O₃ surface film that dissolves first before rapid bubbling begins.)' : '')
         };
       }
@@ -1074,16 +964,16 @@
             { name: saltName, formula: saltF, state: 'Salt in water (aq)' },
             { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
           ],
-          colorBefore: 'rgba(226,232,240,0.09)',
-          colorAfter: 'rgba(226,232,240,0.09)',
-          colorBeforeLabel: 'Clear colourless solution',
-          colorAfterLabel: 'Clear colourless salt solution',
+          colorBefore: 'rgba(226,232,240,0.22)',
+          colorAfter: 'rgba(226,232,240,0.24)',
+          colorBeforeLabel: 'Clear solutions (Red in Universal Indicator)',
+          colorAfterLabel: 'Neutralized solution (Turns Green at pH 7!)',
           phBefore: b.phStart,
           phAfter: b.id === 'CH3COOH' ? 8.2 : 7.0,
           tempLabel: 'Exothermic (Gentle warmth)',
           tempColor: '#fb923c',
-          observable: 'No gas bubbles, and the actual liquid remains clear and colourless. Check the Universal Indicator strip below to watch the pH shift from acidic Red to neutral Emerald Green (pH 7)!',
-          explain: `H⁺ ions from ${b.name} combine with OH⁻ ions from ${a.name} to make neutral Water (H₂O), leaving colourless ${saltName} (${saltF}) dissolved in solution.`
+          observable: 'No gas bubbles. Turn on Universal Indicator above to watch the acidic Red solution shift live into Neutral Emerald Green (pH 7)!',
+          explain: `H⁺ ions from ${b.name} combine with OH⁻ ions from ${a.name} to make neutral Water (H₂O), leaving ${saltName} (${saltF}) dissolved in solution.`
         };
       }
 
@@ -1121,13 +1011,13 @@
             { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' },
             { name: 'Carbon dioxide', formula: 'CO₂', state: 'Fizzing gas (g)' }
           ],
-          colorAfter: 'rgba(226,232,240,0.10)',
-          colorAfterLabel: 'Clear colourless solution + CO₂ fizzing',
+          colorAfter: 'rgba(226,232,240,0.26)',
+          colorAfterLabel: 'Clear solution + vigorous CO₂ fizzing',
           phBefore: b.phStart,
           phAfter: 6.5,
           tempLabel: a.id === 'NaHCO3' ? 'Slightly Endothermic (Cool)' : 'Mildly Exothermic',
           tempColor: a.id === 'NaHCO3' ? '#38bdf8' : '#fb923c',
-          observable: 'Rapid fizzing (effervescence) of Carbon dioxide gas as the white carbonate dissolves into a clear colourless solution.',
+          observable: 'Rapid fizzing (effervescence) of Carbon dioxide gas as the white carbonate dissolves. (With Universal Indicator, red fades toward yellow/green as acid is consumed.)',
           explain: `Acid reacts with carbonate ions to form unstable carbonic acid (H₂CO₃), which instantly breaks down into Water (H₂O) and bubbling Carbon dioxide gas (CO₂).`
         };
       }
@@ -1199,9 +1089,9 @@
             gas: 'None (Greenish Chlorine gas is consumed)',
             gasBadge: 'Ionic Solid Formed',
             products: [{ name: saltN, formula: saltF, state: 'Ionic solid (s)' }],
-            colorAfter: 'rgba(226,232,240,0.06)',
+            colorAfter: 'rgba(226,232,240,0.16)',
             colorBeforeLabel: 'Pale green Chlorine gas',
-            colorAfterLabel: `Green gas fades → ${saltN}`,
+            colorAfterLabel: `Green color fades → ${saltN}`,
             solidTintAfter: a.id === 'Fe' ? '#92400e' : (a.id === 'Cu' ? '#78350f' : '#f8fafc'),
             flame: a.id === 'Na' || a.id === 'K' ? '#facc15' : null,
             tempLabel: 'Exothermic',
@@ -1233,13 +1123,13 @@
             ],
             phBefore: 7.0,
             phAfter: 13.0,
-            colorAfter: a.id === 'Ca' ? 'rgba(241,245,249,0.42)' : 'rgba(226,232,240,0.09)',
-            colorBeforeLabel: 'Clear colourless water',
-            colorAfterLabel: a.id === 'Ca' ? 'Cloudy white Ca(OH)₂ suspension' : 'Clear colourless alkaline solution',
+            colorAfter: a.id === 'Ca' ? 'rgba(241,245,249,0.45)' : 'rgba(56,189,248,0.22)',
+            colorBeforeLabel: 'Neutral Water (Green in Indicator)',
+            colorAfterLabel: 'Turns strongly alkaline (Purple in Indicator!)',
             flame: a.id === 'K' ? '#d946ef' : (a.id === 'Na' ? '#facc15' : null),
             tempLabel: 'Strongly Exothermic!',
             tempColor: '#ef4444',
-            observable: `${a.name} fizzes rapidly releasing H₂ gas` + (a.id === 'K' ? ' and ignites with a lilac flame!' : (a.id === 'Ca' ? ', turning water cloudy white!' : ', leaving a clear colourless alkaline solution! (Check the Universal Indicator strip below for the Green → Purple pH shift.)')),
+            observable: `${a.name} fizzes rapidly releasing H₂ gas` + (a.id === 'K' ? ' and ignites with a lilac flame!' : (a.id === 'Ca' ? ', turning water cloudy white!' : '! Turn on Universal Indicator to watch neutral Green turn Purple!')),
             explain: `Group 1 and Calcium metals are reactive enough to split cold Water molecules, producing alkaline ${a.name} hydroxide and Hydrogen gas.`
           };
         }
@@ -1305,8 +1195,8 @@
         else if (a.val === 3 && c2Val === 1) eq = `${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
         else eq = `2${a.formula}(s) + 3${b.formula}(aq) → ${newSaltF}(aq) + 3${b.cat}(s)`;
 
-        let afterCol = 'rgba(226,232,240,0.09)';
-        let afterLbl = 'Clear colourless solution';
+        let afterCol = 'rgba(226,232,240,0.26)';
+        let afterLbl = 'Colorless solution';
         if (a.id === 'Cu') { afterCol = 'rgba(14,165,233,0.62)'; afterLbl = 'Turns vivid Sky Blue (Cu²⁺)!'; }
         else if (a.id === 'Fe') { afterCol = 'rgba(74,222,128,0.38)'; afterLbl = 'Turns Pale Green (Fe²⁺)!'; }
 
@@ -1352,7 +1242,7 @@
               { name: pptN, formula: pptF, state: isCarb ? 'Turquoise precipitate (s)' : 'Deep blue precipitate (s)' },
               { name: `${catName} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
             ],
-            colorAfter: 'rgba(226,232,240,0.12)',
+            colorAfter: 'rgba(226,232,240,0.28)',
             colorAfterLabel: `${isCarb ? 'Turquoise' : 'Deep blue'} ${pptF} solid settles!`,
             precipitate: { color: pptCol, label: `${pptF} precipitate` },
             phBefore: b.phStart,
@@ -1376,7 +1266,7 @@
               { name: 'Iron(II) hydroxide', formula: 'Fe(OH)₂', state: 'Dirty-green precipitate (s)' },
               { name: `${a.name.split(' ')[0]} sulfate`, formula: saltF, state: 'Aqueous (aq)' }
             ],
-            colorAfter: 'rgba(226,232,240,0.12)',
+            colorAfter: 'rgba(226,232,240,0.25)',
             colorAfterLabel: 'Dirty-green Fe(OH)₂ precipitate settles',
             precipitate: { color: '#15803d', label: 'Fe(OH)₂ solid' },
             observable: 'A gelatinous dirty-green solid of Iron(II) hydroxide appears immediately.',
@@ -1397,7 +1287,7 @@
               { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' },
               { name: 'Water', formula: 'H₂O', state: 'Liquid (l)' }
             ],
-            colorAfter: 'rgba(226,232,240,0.12)',
+            colorAfter: 'rgba(226,232,240,0.28)',
             colorAfterLabel: 'Dark brown Ag₂O solid settles',
             precipitate: { color: '#78350f', label: 'Ag₂O brown solid' },
             observable: 'A muddy brown precipitate of Silver(I) oxide forms immediately.',
@@ -1419,8 +1309,8 @@
               { name: `Lead(II) ${isCarb ? 'carbonate' : 'hydroxide'}`, formula: pptF, state: 'White precipitate (s)' },
               { name: `${a.name.split(' ')[0]} nitrate`, formula: saltF, state: 'Aqueous (aq)' }
             ],
-            colorAfter: 'rgba(241,245,249,0.34)',
-            colorAfterLabel: `Cloudy white ${pptF} precipitate settles`,
+            colorAfter: 'rgba(241,245,249,0.45)',
+            colorAfterLabel: `White ${pptF} precipitate settles`,
             precipitate: { color: '#f8fafc', label: `${pptF} solid` },
             observable: `Thick white ${pptF} precipitate drops out of the clear mixture.`,
             explain: `Pb²⁺ ions react with ${isCarb ? 'carbonate' : 'hydroxide'} ions to form an insoluble white lead salt.`
@@ -1441,18 +1331,16 @@
           products: [{ name: `Aqueous ${a.name}`, formula: `${a.formula}(aq)`, state: 'Alkaline (pH > 7)' }],
           phBefore: 7.0,
           phAfter: isBase ? 13.0 : (a.id === 'NaHCO3' ? 8.3 : 11.2),
-          colorBefore: 'rgba(226,232,240,0.08)',
-          colorAfter: 'rgba(226,232,240,0.09)',
-          colorBeforeLabel: 'Clear colourless water',
-          colorAfterLabel: a.id === 'CaCO3' ? 'Chalk settles in clear water' : 'Clear colourless alkaline solution',
+          colorBeforeLabel: 'Neutral Water (Green in Indicator)',
+          colorAfterLabel: isBase ? 'Strong alkali (Purple in Indicator)' : 'Mildly/moderately alkaline (Blue-Purple)',
           tempLabel: isBase ? 'Exothermic (Dissolving)' : 'Minimal change',
           tempColor: isBase ? '#fb923c' : '#38bdf8',
           observable: a.id === 'CaCO3'
             ? 'Calcium carbonate is practically insoluble in pure water (chalk settles at the bottom).'
-            : `${a.name} dissolves into a clear colourless alkaline solution—watch the Universal Indicator strip below turn Blue/Purple!`,
+            : `${a.name} dissolves to make an alkaline solution—turn on Universal Indicator to watch Green turn Blue/Purple!`,
           explain: a.id === 'CaCO3'
             ? 'Calcium carbonate is nearly insoluble in neutral water (it needs acid or dissolved CO₂ to dissolve).'
-            : `${a.name} dissolves in water to raise the pH above 7 without changing the physical colour of the water.`
+            : `${a.name} dissolves in water to raise the pH above 7.`
         };
       }
 
@@ -1470,17 +1358,12 @@
     let isPlaying = false;
     let speed = 1;
     let lastTs = null;
-    let useIndicator = true;
+    let useIndicator = false;
 
     const selA = document.getElementById('selA');
     const selB = document.getElementById('selB');
     const canvas = document.getElementById('simCanvas');
     const ctx = canvas.getContext('2d');
-
-    function initPhScaleBar() {
-      const bar = document.getElementById('phScaleBar');
-      bar.innerHTML = PH_SPECTRUM.map((c, idx) => `<span title="pH ${idx + 1}" style="background:${c};"></span>`).join('');
-    }
 
     function populateDropdowns() {
       const makeGroups = (list, target) => {
@@ -1556,13 +1439,13 @@
     // 4. COLOR INTERPOLATION & LIVE BEAKER + MOLECULAR CANVAS
     // =========================================================
     function parseRGBA(str) {
-      if (!str) return [226, 232, 240, 0.09];
+      if (!str) return [226, 232, 240, 0.2];
       if (str.startsWith('#')) {
         const hex = str.slice(1);
         return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16), 0.72];
       }
       const m = str.match(/[\d.]+/g);
-      return m ? m.map(Number) : [226, 232, 240, 0.09];
+      return m ? m.map(Number) : [226, 232, 240, 0.2];
     }
 
     function mixRGBA(c1, c2, t) {
@@ -1577,28 +1460,17 @@
       const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
       const curPH = r.phBefore + (r.phAfter - r.phBefore) * t;
 
-      // Actual physical solution colour ONLY (never overridden by pH indicator)
-      const actualLiquidCol = mixRGBA(r.colorBefore, r.colorAfter, t);
-      const indCol = phToColor(curPH);
-      const isGasPhase = r.b.kind === 'gas';
-      const phWord = curPH < 6.2 ? 'Acidic' : curPH > 7.8 ? 'Alkaline' : 'Neutral';
+      const liquidCol = useIndicator
+        ? mixRGBA(phToColor(r.phBefore), phToColor(r.phAfter), t)
+        : mixRGBA(r.colorBefore, r.colorAfter, t);
 
-      document.getElementById('swatchColor').style.background = actualLiquidCol;
+      document.getElementById('swatchColor').style.background = liquidCol;
       document.getElementById('valColor').textContent = t < 0.45 ? r.colorBeforeLabel : r.colorAfterLabel;
 
-      document.getElementById('swatchPH').style.background = isGasPhase ? '#64748b' : indCol;
-      document.getElementById('valPH').textContent = isGasPhase
+      document.getElementById('swatchPH').style.background = phToColor(curPH);
+      document.getElementById('valPH').textContent = r.b.kind === 'gas'
         ? 'Gas-phase reaction'
-        : `pH ${curPH.toFixed(1)} (${phWord})`;
-
-      // Update dedicated Universal Indicator pH Strip separately
-      document.getElementById('phStripChip').style.background = isGasPhase ? '#64748b' : indCol;
-      document.getElementById('phStripText').textContent = isGasPhase
-        ? 'N/A (Dry gas-phase reaction)'
-        : `pH ${curPH.toFixed(1)} (${phWord})`;
-      const pct = Math.max(3, Math.min(97, ((curPH - 1) / 13) * 100));
-      document.getElementById('phPointer').style.left = `${isGasPhase ? 50 : pct}%`;
-      document.getElementById('phPointer').style.opacity = isGasPhase ? '0.25' : '1';
+        : `pH ${curPH.toFixed(1)} (${curPH < 6.2 ? 'Acidic' : curPH > 7.8 ? 'Alkaline' : 'Neutral'})`;
 
       document.getElementById('swatchTemp').style.background = r.tempColor;
       document.getElementById('valTemp').textContent = r.tempLabel;
@@ -1658,22 +1530,22 @@
       ctx.clearRect(0, 0, w, h);
       const r = currentRxn;
       const t = Math.max(0, Math.min(1, (progress - 0.25) / 0.65));
-      const curPH = r.phBefore + (r.phAfter - r.phBefore) * t;
 
       const phaseEl = document.getElementById('phaseLabel');
       if (progress < 0.25) phaseEl.textContent = 'Stage 1: Reactants Ready';
-      else if (progress < 0.72) phaseEl.textContent = r.occurs ? 'Stage 2: Reacting & Forming Products' : 'Stage 2: Testing Reactivity';
+      else if (progress < 0.72) phaseEl.textContent = r.occurs ? 'Stage 2: Reacting & Color Changing' : 'Stage 2: Testing Reactivity';
       else phaseEl.textContent = r.occurs ? 'Stage 3: Reaction Complete' : 'Stage 3: No Reaction Occurs';
 
       const compact = w < 520;
-      const beakerCx = compact ? w * 0.28 : w * 0.26;
+      const beakerCx = compact ? w * 0.27 : w * 0.26;
       const beakerW = compact ? 112 : 146;
       const beakerH = compact ? 156 : 185;
       const beakerX = beakerCx - beakerW / 2;
       const beakerY = (h - beakerH) / 2 + 12;
 
-      // Beaker ALWAYS shows actual solution colour (never pH indicator colour)
-      const liqCol = mixRGBA(r.colorBefore, r.colorAfter, t);
+      const liqCol = useIndicator
+        ? mixRGBA(phToColor(r.phBefore), phToColor(r.phAfter), t)
+        : mixRGBA(r.colorBefore, r.colorAfter, t);
 
       const liqTop = beakerY + beakerH * 0.28;
       const liqH = beakerH * 0.72;
@@ -1684,7 +1556,7 @@
 
       ctx.beginPath();
       ctx.ellipse(beakerCx, liqTop, (beakerW - 10) / 2, 5, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
       ctx.fill();
 
       if (r.a.kind === 'metal' || r.a.id === 'CaCO3' || r.a.kind === 'nonmetal') {
@@ -1748,36 +1620,8 @@
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '700 11.5px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Actual Solution Beaker', beakerCx, beakerY + beakerH + 18);
+      ctx.fillText(useIndicator ? 'Universal Indicator' : 'Live Reaction Beaker', beakerCx, beakerY + beakerH + 18);
       ctx.restore();
-
-      // Separate dedicated pH Indicator Paper visualization (never colours the beaker liquid)
-      if (useIndicator && r.b.kind !== 'gas') {
-        const indCol = phToColor(curPH);
-        const stripW = 14;
-        const stripH = 68;
-        const sx = Math.max(10, beakerX - 28);
-        const sy = beakerY + 42;
-        ctx.save();
-        roundRect(ctx, sx, sy, stripW, stripH, 4);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Indicator reaction tip at bottom of strip
-        roundRect(ctx, sx + 1, sy + stripH - 28, stripW - 2, 27, 3);
-        ctx.fillStyle = indCol;
-        ctx.fill();
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 9.5px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('pH', sx + stripW / 2, sy - 14);
-        ctx.fillText(curPH.toFixed(1), sx + stripW / 2, sy - 4);
-        ctx.restore();
-      }
 
       const molCx = compact ? w * 0.71 : w * 0.68;
       const molCy = h * 0.50;
@@ -1916,7 +1760,7 @@
     const QUIZ = {
       beginner: [
         { q: 'Which gas is released when Zinc reacts with dilute Hydrochloric acid?', opts: ['Oxygen (O₂)', 'Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Chlorine (Cl₂)'], ans: 1, exp: 'Zn + 2HCl → ZnCl₂ + H₂(g). Zinc is above Hydrogen in the reactivity series.' },
-        { q: 'What color does Universal Indicator turn when an acid and base neutralize at pH 7?', opts: ['Red', 'Emerald Green', 'Purple', 'Black'], ans: 1, exp: 'Neutral pH 7 turns Universal Indicator emerald green, even though the salt solution itself stays colourless.' },
+        { q: 'What color does Universal Indicator turn when an acid and base neutralize at pH 7?', opts: ['Red', 'Emerald Green', 'Purple', 'Black'], ans: 1, exp: 'Neutral pH 7 turns Universal Indicator emerald green.' },
         { q: 'What happens when Copper is placed into dilute Hydrochloric acid?', opts: ['Hydrogen gas bubbles out', 'No reaction occurs', 'Solution turns purple', 'Copper melts'], ans: 1, exp: 'Copper sits below Hydrogen in the reactivity series, so it does not react with dilute HCl.' },
         { q: 'Which gas turns limewater milky when Calcium carbonate reacts with Hydrochloric acid?', opts: ['Hydrogen (H₂)', 'Carbon dioxide (CO₂)', 'Nitrogen (N₂)', 'Oxygen (O₂)'], ans: 1, exp: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂(g).' }
       ],
@@ -2004,7 +1848,6 @@
     }
 
     // Boot
-    initPhScaleBar();
     populateDropdowns();
     loadQuiz();
     resizeCanvas();
