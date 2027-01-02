@@ -26,7 +26,7 @@
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at 18% 0%, #162447 0%, var(--bg) 55%);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 0;
       line-height: 1.48;
       -webkit-tap-highlight-color: transparent;
     }
@@ -2010,6 +2010,41 @@
     resizeCanvas();
     runSelectedPair(true);
     requestAnimationFrame(tick);
-  </script>
+  </script><script>
+(function () {
+  function sendHeight() {
+    const height = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight
+    );
+
+    window.parent.postMessage({
+      type: 'studio-height',
+      height: height
+    }, window.location.origin);
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+  const observer = new ResizeObserver(sendHeight);
+  observer.observe(document.body);
+}
+  
+
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+
+  
+
+  document.querySelectorAll('.hidden').forEach(function (element) {
+    new MutationObserver(sendHeight).observe(element, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  });
+
+  setTimeout(sendHeight, 300);
+  setTimeout(sendHeight, 1000);
+})();
+ </script>
 </body>
 </html>
