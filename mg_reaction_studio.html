@@ -2011,42 +2011,6 @@
     runSelectedPair(true);
     requestAnimationFrame(tick);
   </script> 
-    
-
-<script>
-(function () {
-  function sendHeight() {
-    const height = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight
-    );
-
-    window.parent.postMessage({
-      type: 'studio-height',
-      height: height
-    }, window.location.origin);
-  }
-
-  if (typeof ResizeObserver !== 'undefined') {
-    const observer = new ResizeObserver(sendHeight);
-    observer.observe(document.body);
-  }
-
-  window.addEventListener('load', sendHeight);
-  window.addEventListener('resize', sendHeight);
-
-  const mutationObserver = new MutationObserver(sendHeight);
-  mutationObserver.observe(document.body, {
-    attributes: true,
-    childList: true,
-    subtree: true,
-    attributeFilter: ['class', 'style']
-  });
-
-  setTimeout(sendHeight, 300);
-  setTimeout(sendHeight, 1000);
-})();
-</script>
 
 </body>
 </html>
