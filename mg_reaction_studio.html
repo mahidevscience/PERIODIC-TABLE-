@@ -2010,7 +2010,10 @@
     resizeCanvas();
     runSelectedPair(true);
     requestAnimationFrame(tick);
-  </script><script>
+  </script> 
+    
+
+<script>
 (function () {
   function sendHeight() {
     const height = Math.max(
@@ -2025,26 +2028,25 @@
   }
 
   if (typeof ResizeObserver !== 'undefined') {
-  const observer = new ResizeObserver(sendHeight);
-  observer.observe(document.body);
-}
-  
+    const observer = new ResizeObserver(sendHeight);
+    observer.observe(document.body);
+  }
 
   window.addEventListener('load', sendHeight);
   window.addEventListener('resize', sendHeight);
 
-  
-
-  document.querySelectorAll('.hidden').forEach(function (element) {
-    new MutationObserver(sendHeight).observe(element, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
+  const mutationObserver = new MutationObserver(sendHeight);
+  mutationObserver.observe(document.body, {
+    attributes: true,
+    childList: true,
+    subtree: true,
+    attributeFilter: ['class', 'style']
   });
 
   setTimeout(sendHeight, 300);
   setTimeout(sendHeight, 1000);
 })();
- </script>
+</script>
+
 </body>
 </html>
