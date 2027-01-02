@@ -2139,6 +2139,7 @@
           } catch (_) {}
           showNoPhotoFallback(el);
         };
+      img.referrerPolicy = 'no-referrer';
           img.src = photoInfo.url;
         } else {
           showNoPhotoFallback(el);
